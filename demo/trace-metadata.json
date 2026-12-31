@@ -1,0 +1,38 @@
+[
+  {
+    "Run": "LeadPilot.workflow",
+    "Outcome": "complete",
+    "Input fields": 0,
+    "Duration (ms)": 71.62
+  },
+  {
+    "Run": "capture",
+    "Outcome": "complete",
+    "Input fields": 0,
+    "Duration (ms)": 25.99
+  },
+  {
+    "Run": "qualify",
+    "Outcome": "complete",
+    "Input fields": 0,
+    "Duration (ms)": 11.01
+  },
+  {
+    "Run": "score_lead",
+    "Outcome": "complete",
+    "Input fields": 0,
+    "Duration (ms)": 8.05
+  },
+  {
+    "Run": "route",
+    "Outcome": "complete",
+    "Input fields": 0,
+    "Duration (ms)": 15.51
+  },
+  {
+    "Run": "finish",
+    "Outcome": "complete",
+    "Input fields": 0,
+    "Duration (ms)": 3.0
+  }
+]

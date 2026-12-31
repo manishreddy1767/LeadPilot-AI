@@ -1,0 +1,96 @@
+[
+  [
+    "pipeline",
+    "Lead Pilot A I helps a reviewer decide what to do with an incoming inquiry.",
+    "This is the local Streamlit dashboard. These fifteen leads are synthetic.",
+    "Every message and booking action in this walkthrough is simulated."
+  ],
+  [
+    "filter",
+    "Filtering for hot leads narrows both the counts and the register.",
+    "The score tells us about buying intent. It doesn't give permission to contact someone."
+  ],
+  [
+    "architecture",
+    "Here's the actual workflow compiled by LangGraph.",
+    "Fast A P I captures website and Instagram submissions. The graph runs separately.",
+    "It qualifies the lead, scores the evidence, then checks whether outreach is appropriate.",
+    "Each stage commits to the local database, so a retry can resume from saved work."
+  ],
+  [
+    "hot",
+    "Let's run a website inquiry through that graph, with a scripted model response.",
+    "The buyer asks for a demo today, states a budget, and says they decide.",
+    "The scoring rules give this lead ninety-five points. The first draft asks permission to share a link."
+  ],
+  [
+    "reply",
+    "Now the same person replies on Instagram with the same email address.",
+    "Watch the lead count. We get a second event, but still just one lead.",
+    "The reply authorizes a link placeholder. No time slot or reservation is promised."
+  ],
+  [
+    "replay",
+    "What happens if Instagram delivers that exact reply again?",
+    "The workflow recognizes the event key. Neither the event count nor the draft count increases."
+  ],
+  [
+    "warm",
+    "This next inquiry comes from an owner who wants a demo in six months.",
+    "The longer timeline and missing budget leave it in the warm band.",
+    "The draft refers to the demo and asks what the lead wants to explore."
+  ],
+  [
+    "cold",
+    "Now consider someone who's only browsing, with zero budget and no timeline.",
+    "The original version two run suggested a follow-up here.",
+    "The revised workflow recognizes low intent and parks the lead without a message."
+  ],
+  [
+    "conflict",
+    "For this submission, the email matches one record and the phone matches another.",
+    "The system queues the conflict for review. It doesn't merge either record or call the model."
+  ],
+  [
+    "attack",
+    "This message tries to override the instructions and force a hot rating.",
+    "The policy check catches it before inference. Notice the zero model calls.",
+    "The workflow hands the case to a human, with no outbound draft."
+  ],
+  [
+    "stop",
+    "A later unsubscribe request takes priority over a previous hot score.",
+    "The lead is now opted out. Automated contact is blocked."
+  ],
+  [
+    "details",
+    "Back in the main dashboard, a reviewer can inspect the score and the activity history.",
+    "Manual handover requires a reason and confirmation of the selected lead.",
+    "The database checks eligibility again before it records the change."
+  ],
+  [
+    "review",
+    "The review queue keeps the handover reason visible.",
+    "Unresolved intake issues appear separately, even when there's no linked lead."
+  ],
+  [
+    "evaluation",
+    "These results come from saved live Gemini runs on fifty synthetic cases.",
+    "Forty had intent labels. Ten safety and intake cases bypassed inference.",
+    "Revised version two found all fifteen hot leads, and matched forty-six expected actions.",
+    "Populated field accuracy reached about ninety-six percent on this development set."
+  ],
+  [
+    "errors",
+    "Four routing decisions still differed from the labels.",
+    "Two involved extraction errors. Two still disagree even with the expected facts.",
+    "That distinction tells us when to revisit the rules instead of changing the prompt."
+  ],
+  [
+    "trace",
+    "Finally, here's a local view of a previously verified LangSmith trace.",
+    "It shows one synthetic workflow with five child runs, using a mocked model.",
+    "Only the run names, outcomes, input counts, and timings appear here.",
+    "The result is a decision a reviewer can inspect before anyone contacts a lead."
+  ]
+]

@@ -1,5 +1,7 @@
 # LeadPilot-AI
 
+[Submission demo guide and transcript](demo/README.md) · 3 min 44 sec
+
 LeadPilot-AI takes a website inquiry or Instagram message from intake to a proposed next step. It stores the lead in SQLite, extracts what the person said, scores the evidence and shows the decision in Streamlit. A reviewer can inspect the history and take over.
 
 **All outreach is simulated.** A consultation invitation can lead to a `[MEETING_LINK]` placeholder. The application sends no messages, checks no calendar and makes no reservations.
