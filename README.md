@@ -275,3 +275,38 @@ text. Failed exports are audited locally without retrying CRM actions.
 Use offline=True to skip trace configuration and export entirely. For fully
 offline execution also supply a mock model. Direct graph.invoke calls and
 offline evaluation do not opt into this exporter.
+
+## Live Gemini evaluation
+
+[Live Markdown](evaluation/reports/live.md) and [live JSON](evaluation/reports/live.json)
+are separate from the scripted baseline. The responses are from Gemini on
+synthetic data. The results describe this workflow and these labels only.
+
+Check the project tied to GOOGLE_API_KEY in Google AI Studio before each run.
+Use only a confirmed free-tier project with paid billing disabled. The CLI flag
+is an operator attestation. The model metadata API cannot verify billing.
+The runner checks GEMINI_MODEL against gemini-3.5-flash-lite, uses the existing
+key locally, and never configures billing. Run one process at a time with no
+other traffic on this quota. No LangSmith export is performed.
+
+```powershell
+.venv\Scripts\python.exe -m evaluation.live --confirmed-free-tier
+.venv\Scripts\python.exe -m evaluation.live_report
+```
+
+The first command begins or resumes the campaign. The second renders the
+latest checkpoint without network access. The 50 independent cases run
+through LangGraph once per prompt. Safety and missing-contact cases run
+first and should bypass generation. The remaining cases rotate by intent,
+alternating which prompt goes first. Only the synthetic message and extraction
+instructions/schema go to Gemini. Gold labels and scripted outputs stay local.
+
+Requests are sequential with at least 12.1 seconds between starts, including
+repairs and retries. Each prompt/case has a three-request ceiling per run.
+The first HTTP 429 stops the entire run without automatic resumption. Other
+nontransient HTTP errors also stop it. After quota is available, rerun the
+first command to skip completed pairs of prompt and case ID. A rejected case
+remains incomplete. The ignored evaluation/results/gemini-live.json checkpoint
+records timings, provider token counts, status and evaluated outcomes without
+raw replies, keys or contact values. Its model and fixture fingerprint must
+match to resume. Temporary CRM files are discarded at process exit.

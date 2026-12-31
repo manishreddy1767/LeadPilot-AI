@@ -120,30 +120,35 @@ def probes(graph, sessions, cases, rows, model):
     return results
 
 
+def run_case(case, graph, sessions, model, *, include_errors=False):
+    item = submission(case)
+    previous = sum(model.calls.values())
+    start = perf_counter()
+    result = graph.invoke(item)
+    ms = round((perf_counter() - start)*1000, 3)
+    key = case["id"]
+    if result["action"] == "error" and not include_errors:
+        raise RuntimeError(f"Workflow failed on case {key}: {result['failed_stage']}")
+    with sessions() as db:
+        lead = db.get(Lead, result["lead_id"]) if result.get("lead_id") else None
+        facts = dict(lead.qualification) if lead else {}
+    # Exclude the structured email supplied by capture, not extracted from text.
+    fields = [k for k in FIELDS if k != "email"] if case["label"] else []
+    wrong = [k for k in fields if facts.get(k) != case["gold"].get(k)]
+    populated = [k for k in fields if k in case["gold"]]
+    return dict(id=key, lead_id=result.get("lead_id"), label=case["label"],
+                prediction=result.get("score"), expected=case["action"],
+                action=result["action"], reason=result.get("reason"), wrong_fields=wrong,
+                populated=len(populated), matched=len(set(populated)-set(wrong)),
+                slots=len(fields), ms=ms, calls=sum(model.calls.values()) - previous)
+
+
 def run_variant(cases, version, sessions):
     model = ScriptedModel(version, cases)
     graph = build_graph(sessions, model=model, prompt_version=version)
     rows = []
     for case in cases:
-        item = submission(case)
-        start = perf_counter()
-        result = graph.invoke(item)
-        ms = round((perf_counter() - start)*1000, 3)
-        key = case["id"]
-        if result["action"] == "error":
-            raise RuntimeError(f"Workflow failed on case {key}: {result['failed_stage']}")
-        with sessions() as db:
-            lead = db.get(Lead, result["lead_id"]) if result.get("lead_id") else None
-            facts = dict(lead.qualification) if lead else {}
-        # Exclude the structured email supplied by capture, not extracted from text.
-        fields = [k for k in FIELDS if k != "email"] if case["label"] else []
-        wrong = [k for k in fields if facts.get(k) != case["gold"].get(k)]
-        populated = [k for k in fields if k in case["gold"]]
-        rows.append(dict(id=key, lead_id=result.get("lead_id"), label=case["label"],
-                         prediction=result.get("score"), expected=case["action"],
-                         action=result["action"], reason=result.get("reason"), wrong_fields=wrong,
-                         populated=len(populated), matched=len(set(populated)-set(wrong)),
-                         slots=len(fields), ms=ms, calls=model.calls[key]))
+        rows.append(run_case(case, graph, sessions, model))
     summary = metrics(rows)
     summary.update(calls=model.calls.total(), tokens=dict(model.tokens),
                    estimated_usd=sum(RATES[k]*v for k, v in model.tokens.items())/1e6)
