@@ -1,0 +1,3 @@
+The prior extraction failed validation. Extract again from the original data.
+Include every required field, with null instead of guesses or placeholders.
+Use only verbatim strings or null. Do not add fields, markup or commentary.

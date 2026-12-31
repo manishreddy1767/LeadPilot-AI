@@ -91,3 +91,32 @@ contacts, are stored in WebhookEvent. Protect the database accordingly.
 Changed data under the same channel and event ID returns 409. Invalid input
 returns 422. Database errors return 503 and roll back the whole request.
 Retry with the original IDs and payload.
+
+## Gemini qualification
+
+Set GOOGLE_API_KEY and GEMINI_MODEL in .env to a key and a Gemini model
+supporting JSON schema output. Qualification runs explicitly. Webhook intake
+does not invoke Gemini. Use the local WebhookEvent.id of a linked event.
+
+```python
+from src.agents.qualification import qualify_event
+from src.database import create_db_engine, init_db
+
+sessions = init_db(create_db_engine())
+result = qualify_event(sessions, event_id=1)  # replace with your CRM row ID
+```
+
+Only New and Qualifying leads are eligible. Nonblank message text goes to
+Gemini and can contain personal data. Keep tracing disabled unless approved.
+The v1 prompts separate untrusted text from instructions. The agent validates
+the schema, retries malformed responses twice and discards values absent
+from the message before normalizing contacts. Exact quotes can still be
+misinterpreted. Treat extracted facts as unverified.
+
+Lead.qualification retains existing facts and omits unknown fields. Existing
+CRM contacts take precedence. Suggested contacts never change matching keys.
+Each successful event records a qualification activity and moves a New lead to
+Qualifying. The result contains facts and up to two questions across the
+lead's lifetime, recorded for review without sending them. Replaying an event
+returns current facts without new questions. A failed extraction leaves the
+CRM unchanged.
