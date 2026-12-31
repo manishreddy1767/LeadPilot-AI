@@ -120,3 +120,5 @@ Qualifying. The result contains facts and up to two questions across the
 lead's lifetime, recorded for review without sending them. Replaying an event
 returns current facts without new questions. A failed extraction leaves the
 CRM unchanged.
+
+See the [offline scoring rubric](docs/scoring.md) for weights, review flags and CRM usage.
