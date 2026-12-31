@@ -148,3 +148,51 @@ messages share a lifetime limit of three per lead.
 
 The initial decision and each reply ID are processed once per lead. SQLite
 serializes routing writes. Retrying cannot append another simulated message.
+
+## Offline LangGraph workflow
+
+Use the graph as an explicit entry point for a single website or Instagram
+submission. FastAPI remains capture-only. The graph can also resume a captured
+submission when given the same channel, event ID and normalized data.
+
+Run this example from the repository root with tracing disabled. It uses a
+temporary database, a mocked structured Gemini response and no credentials.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import Mock
+
+from src.database import create_db_engine, init_db
+from src.graph.workflow import build_graph
+from src.models.qualification import Extraction
+
+model = Mock()
+facts = dict.fromkeys(Extraction.model_fields)
+facts.update(need="CRM demo", budget="$500", timeline="today", decision_maker="I decide")
+model.invoke.return_value = facts
+with TemporaryDirectory() as folder:
+    engine = create_db_engine(f"sqlite:///{Path(folder).as_posix()}/demo.db")
+    try:
+        workflow = build_graph(init_db(engine), model=model)
+        print(workflow.invoke({
+            "source": "website",
+            "payload": {"event_id": "demo", "email": "alex@example.invalid",
+                        "message": "CRM demo $500 today I decide"},
+        }))
+    finally:
+        engine.dispose()
+```
+
+Conditional edges use CRM state to skip terminal leads, leave unlinked events
+in review and resume scored leads at routing. Sensitive text recognized by
+the contact policy bypasses inference. Review flags, including Cold under
+rubric v1, trigger the existing simulated handover. A newer linked Instagram
+or website submission can continue a Hot conversation.
+
+Each stage commits independently. Timeouts, connection failures and SQLAlchemy
+operational errors get up to three attempts per stage. Malformed model output
+uses the qualifier's existing repair budget. Persistent post-capture failures
+are recorded in ErrorQueue when available. Replay the original submission to
+resume and resolve workflow errors. Capture failures must be retried by the
+caller. Conflicting IDs are rejected. The graph never sends real messages.

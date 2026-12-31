@@ -11,6 +11,7 @@ from sqlalchemy import select
 
 from src.models.crm import Lead, LeadActivity, LeadStatus, WebhookEvent
 from src.models.qualification import Extraction
+from src.services.contact_policy import sensitive
 
 
 VERSION = "v1"
@@ -83,7 +84,8 @@ def qualify_event(sessions, event_id: int, *, model=None) -> dict:
         version = lead.version
         message = event.payload.get("message") or ""
 
-    extracted = extract(message, model)
+    # Keep recognized sensitive text out of model input.
+    extracted = {"sensitive": True} if sensitive(message) else extract(message, model)
     with sessions.begin() as db:
         lead = db.get(Lead, lead_id)
         eligible(lead)

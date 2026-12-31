@@ -1,0 +1,151 @@
+from unittest.mock import Mock
+
+import pytest
+from sqlalchemy import select
+
+from src.database import create_db_engine, init_db
+from src.graph.workflow import build_graph
+from src.models.crm import ErrorQueue, Lead, LeadStatus, WebhookEvent
+from src.models.qualification import Extraction
+
+
+EMPTY = dict.fromkeys(Extraction.model_fields)
+HOT = {**EMPTY, "need": "CRM demo", "budget": "$500", "timeline": "today",
+       "decision_maker": "I decide"}
+WARM = {**HOT, "budget": None, "timeline": "6 months"}
+
+
+def request(message, key="initial", source="website"):
+    return {"source": source, "payload": {
+        "event_id": key, "email": "test@example.invalid", "message": message,
+    }}
+
+
+@pytest.fixture
+def workflow(tmp_path, monkeypatch):
+    for key in ("GOOGLE_API_KEY", "GEMINI_API_KEY", "GEMINI_MODEL", "LANGSMITH_API_KEY"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("LANGSMITH_TRACING", "false")
+    engine = create_db_engine(f"sqlite:///{tmp_path.as_posix()}/workflow.db")
+    sessions = init_db(engine)
+    model = Mock()
+    yield build_graph(sessions, model=model), model, sessions
+    engine.dispose()
+
+
+@pytest.mark.parametrize("message,facts,label,action,status,calls", [
+    ("CRM demo $500 today I decide", HOT, "Hot", "consultation", "Follow-up Sent", 1),
+    ("CRM demo in 6 months I decide", WARM, "Warm", "follow_up", "Follow-up Sent", 1),
+    ("Hello", EMPTY, "Cold", "handover", "Handed Over", 1),
+    ("Legal complaint", HOT, "Cold", "handover", "Handed Over", 0),
+    ("Unsubscribe", HOT, None, "blocked", "Opted-out", 0),
+])
+def test_end_to_end(workflow, message, facts, label, action, status, calls):
+    graph, model, sessions = workflow
+    model.invoke.return_value = facts
+    result = graph.invoke(request(message))
+    assert result["action"] == action
+    assert result["score"] == label and result["status"] == status
+    if action in {"blocked", "handover"}:
+        assert "message" not in result
+    if "Legal" in message:
+        assert result["reason"] == "sensitive"
+    assert "payload" not in result
+    replay = graph.invoke(request(message))
+    assert replay["action"] in {"duplicate", "blocked"}
+    assert model.invoke.call_count == calls
+    with sessions() as db:
+        lead = db.scalars(select(Lead)).one()
+        assert lead.status == status and lead.score == label
+        kinds = [a.kind for a in lead.activities]
+        for kind in ("qualification", "scoring", "routing"):
+            assert kinds.count(kind) == int(label is not None)
+        assert kinds.count("webhook_received") == 1
+
+
+def test_cross_channel_conversation(workflow):
+    graph, model, sessions = workflow
+    model.invoke.return_value = HOT
+    first = graph.invoke(request("CRM demo $500 today I decide"))
+    reply = request("yes", source="instagram")
+    second = graph.invoke(reply)
+    assert first["lead_id"] == second["lead_id"]
+    assert "[MEETING_LINK]" in second["message"]
+    assert graph.invoke(reply)["action"] == "duplicate"
+    assert graph.invoke(request("stop", "exit"))["status"] == LeadStatus.OPTED_OUT
+    model.invoke.assert_called_once()
+
+
+def test_missing_contact(workflow):
+    graph, model, sessions = workflow
+    event = request("hello")
+    del event["payload"]["email"]
+    for _ in range(2):
+        assert graph.invoke(event)["action"] == "review"
+    model.invoke.assert_not_called()
+    with sessions() as db:
+        assert db.scalar(select(Lead)) is None
+        assert db.scalars(select(ErrorQueue)).one().message == "missing_contact"
+
+
+def test_transient_retry(workflow):
+    graph, model, sessions = workflow
+    model.invoke.side_effect = [TimeoutError(), WARM]
+    result = graph.invoke(request("CRM demo in 6 months I decide"))
+    assert result["action"] == "follow_up"
+    assert model.invoke.call_count == 2
+
+
+def test_resume_after_error(workflow):
+    graph, model, sessions = workflow
+    event = request("CRM demo $500 today I decide")
+    model.invoke.return_value = "invalid"
+    for _ in range(2):
+        failure = graph.invoke(event)
+        assert failure["failed_stage"] == "qualify"
+        assert failure["reason"] == "queued_for_review"
+    with sessions() as db:
+        assert db.scalars(select(ErrorQueue)).one().attempts == 2
+        assert db.scalars(select(Lead)).one().status == LeadStatus.NEW
+    model.invoke.return_value = HOT
+    assert graph.invoke(event)["action"] == "consultation"
+    with sessions() as db:
+        assert db.scalars(select(ErrorQueue)).one().resolved_at
+        assert db.scalars(select(WebhookEvent)).one().lead_id
+
+
+def test_resume_scored(workflow, monkeypatch):
+    graph, model, sessions = workflow
+    model.invoke.return_value = HOT
+    event = request("CRM demo $500 today I decide")
+    with monkeypatch.context() as patch:
+        patch.setattr("src.graph.workflow.route_lead", Mock(side_effect=RuntimeError("secret")))
+        result = graph.invoke(event)
+        assert result["failed_stage"] == "route" and "secret" not in str(result)
+    assert graph.invoke(event)["action"] == "consultation"
+    model.invoke.assert_called_once()
+    with sessions() as db:
+        lead = db.scalars(select(Lead)).one()
+        assert sum(a.kind == "scoring" for a in lead.activities) == 1
+
+
+def test_conflicting_retry(workflow):
+    graph, model, sessions = workflow
+    model.invoke.return_value = HOT
+    graph.invoke(request("CRM demo $500 today I decide"))
+    assert graph.invoke(request("changed")) == {"action": "rejected", "reason": "event_conflict"}
+    model.invoke.assert_called_once()
+
+
+def test_resume_qualified(workflow, monkeypatch):
+    graph, model, sessions = workflow
+    model.invoke.return_value = WARM
+    event = request("CRM demo in 6 months I decide")
+    with monkeypatch.context() as patch:
+        patch.setattr("src.graph.workflow.score_lead", Mock(side_effect=RuntimeError()))
+        assert graph.invoke(event)["failed_stage"] == "score_lead"
+    assert graph.invoke(event)["action"] == "follow_up"
+    model.invoke.assert_called_once()
+    with sessions() as db:
+        lead = db.scalars(select(Lead)).one()
+        assert sum(a.kind == "qualification" for a in lead.activities) == 1
