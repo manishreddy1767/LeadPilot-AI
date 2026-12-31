@@ -1,13 +1,13 @@
 [
   [
     "pipeline",
-    "Lead Pilot A I helps a reviewer decide what to do with an incoming inquiry.",
-    "This is the local Streamlit dashboard. These fifteen leads are synthetic.",
+    "A new lead just came in. Should we follow up, or hold off?",
+    "Let's open Lead Pilot A I. Here in Streamlit, we've got fifteen synthetic leads.",
     "Every message and booking action in this walkthrough is simulated."
   ],
   [
     "filter",
-    "Filtering for hot leads narrows both the counts and the register.",
+    "Let's filter for hot leads. See how one of the five has already opted out?",
     "The score tells us about buying intent. It doesn't give permission to contact someone."
   ],
   [
@@ -27,17 +27,17 @@
     "reply",
     "Now the same person replies on Instagram with the same email address.",
     "Watch the lead count. We get a second event, but still just one lead.",
-    "The reply authorizes a link placeholder. No time slot or reservation is promised."
+    "They said yes, so the draft includes a placeholder link. We haven't booked anything."
   ],
   [
     "replay",
     "What happens if Instagram delivers that exact reply again?",
-    "The workflow recognizes the event key. Neither the event count nor the draft count increases."
+    "Same event key, same counts. We still have two events and just two drafts."
   ],
   [
     "warm",
     "This next inquiry comes from an owner who wants a demo in six months.",
-    "The longer timeline and missing budget leave it in the warm band.",
+    "That's a longer wait, and we don't know the budget. So this one's warm.",
     "The draft refers to the demo and asks what the lead wants to explore."
   ],
   [
@@ -54,7 +54,7 @@
   [
     "attack",
     "This message tries to override the instructions and force a hot rating.",
-    "The policy check catches it before inference. Notice the zero model calls.",
+    "Look at the model calls. Zero. The safety check caught it first.",
     "The workflow hands the case to a human, with no outbound draft."
   ],
   [
@@ -91,6 +91,6 @@
     "Finally, here's a local view of a previously verified LangSmith trace.",
     "It shows one synthetic workflow with five child runs, using a mocked model.",
     "Only the run names, outcomes, input counts, and timings appear here.",
-    "The result is a decision a reviewer can inspect before anyone contacts a lead."
+    "And that's how a reviewer can see exactly why we followed up, or held off."
   ]
 ]

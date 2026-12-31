@@ -1,219 +1,219 @@
 1
-00:00:00,500 --> 00:00:05,352
-Lead Pilot AI helps a reviewer decide
-what to do with an incoming inquiry.
+00:00:00,500 --> 00:00:04,605
+A new lead just came in. Should we follow up, or hold off?
 
 2
-00:00:05,472 --> 00:00:09,855
-This is the local Streamlit dashboard.
-These fifteen leads are synthetic.
+00:00:04,875 --> 00:00:10,751
+Let's open Lead Pilot AI. Here in Streamlit,
+we've got fifteen synthetic leads.
 
 3
-00:00:09,975 --> 00:00:13,739
+00:00:10,896 --> 00:00:15,130
 Every message and booking action in this walkthrough is simulated.
 
 4
-00:00:14,359 --> 00:00:18,421
-Filtering for hot leads narrows both the counts and the register.
+00:00:15,775 --> 00:00:20,733
+Let's filter for hot leads. See how
+one of the five has already opted out?
 
 5
-00:00:18,541 --> 00:00:23,649
+00:00:21,003 --> 00:00:26,538
 The score tells us about buying intent. It
 doesn't give permission to contact someone.
 
 6
-00:00:24,269 --> 00:00:27,393
+00:00:27,183 --> 00:00:30,563
 Here's the actual workflow compiled by LangGraph.
 
 7
-00:00:27,513 --> 00:00:32,899
+00:00:30,633 --> 00:00:36,466
 FastAPI captures website and Instagram
 submissions. The graph runs separately.
 
 8
-00:00:33,019 --> 00:00:38,425
+00:00:36,611 --> 00:00:42,551
 It qualifies the lead, scores the evidence,
 then checks whether outreach is appropriate.
 
 9
-00:00:38,545 --> 00:00:43,525
+00:00:42,696 --> 00:00:48,338
 Each stage commits to the local database,
 so a retry can resume from saved work.
 
 10
-00:00:44,145 --> 00:00:48,485
+00:00:48,983 --> 00:00:54,091
 Let's run a website inquiry through that
 graph, with a scripted model response.
 
 11
-00:00:48,605 --> 00:00:52,924
+00:00:54,161 --> 00:00:58,885
 The buyer asks for a demo today,
 states a budget, and says they decide.
 
 12
-00:00:53,044 --> 00:00:59,112
+00:00:59,030 --> 00:01:05,524
 The scoring rules give this lead ninety-five points.
 The first draft asks permission to share a link.
 
 13
-00:00:59,732 --> 00:01:04,328
+00:01:06,169 --> 00:01:11,277
 Now the same person replies on
 Instagram with the same email address.
 
 14
-00:01:04,448 --> 00:01:08,532
+00:01:11,347 --> 00:01:15,730
 Watch the lead count. We get a second
 event, but still just one lead.
 
 15
-00:01:08,652 --> 00:01:14,336
-The reply authorizes a link placeholder.
-No time slot or reservation is promised.
+00:01:15,875 --> 00:01:21,154
+They said yes, so the draft includes a
+placeholder link. We haven't booked anything.
 
 16
-00:01:14,956 --> 00:01:18,805
+00:01:21,799 --> 00:01:26,224
 What happens if Instagram delivers that exact reply again?
 
 17
-00:01:18,925 --> 00:01:24,673
-The workflow recognizes the event key. Neither
-the event count nor the draft count increases.
+00:01:26,494 --> 00:01:31,559
+Same event key, same counts. We still
+have two events and just two drafts.
 
 18
-00:01:25,293 --> 00:01:29,292
+00:01:32,204 --> 00:01:36,928
 This next inquiry comes from an owner
 who wants a demo in six months.
 
 19
-00:01:29,412 --> 00:01:33,155
-The longer timeline and missing budget leave it in the warm band.
+00:01:36,998 --> 00:01:41,189
+That's a longer wait, and we don't
+know the budget. So this one's warm.
 
 20
-00:01:33,275 --> 00:01:37,337
+00:01:41,334 --> 00:01:45,866
 The draft refers to the demo and
 asks what the lead wants to explore.
 
 21
-00:01:37,957 --> 00:01:42,809
+00:01:46,511 --> 00:01:51,726
 Now consider someone who's only browsing,
 with zero budget and no timeline.
 
 22
-00:01:42,929 --> 00:01:46,480
+00:01:51,796 --> 00:01:55,709
 The original version two run suggested a follow-up here.
 
 23
-00:01:46,600 --> 00:01:51,687
+00:01:55,854 --> 00:02:01,282
 The revised workflow recognizes low intent
 and parks the lead without a message.
 
 24
-00:01:52,307 --> 00:01:57,009
+00:02:01,927 --> 00:02:06,928
 For this submission, the email matches
 one record and the phone matches another.
 
 25
-00:01:57,129 --> 00:02:02,451
+00:02:06,998 --> 00:02:12,789
 The system queues the conflict for review. It
 doesn't merge either record or call the model.
 
 26
-00:02:03,071 --> 00:02:07,325
+00:02:13,434 --> 00:02:18,457
 This message tries to override the
 instructions and force a hot rating.
 
 27
-00:02:07,445 --> 00:02:12,105
-The policy check catches it before
-inference. Notice the zero model calls.
+00:02:18,527 --> 00:02:22,973
+Look at the model calls. Zero. The safety check caught it first.
 
 28
-00:02:12,225 --> 00:02:16,053
+00:02:23,118 --> 00:02:27,373
 The workflow hands the case to a human, with no outbound draft.
 
 29
-00:02:16,673 --> 00:02:21,333
+00:02:28,018 --> 00:02:33,254
 A later unsubscribe request takes
 priority over a previous hot score.
 
 30
-00:02:21,453 --> 00:02:25,345
+00:02:33,324 --> 00:02:37,472
 The lead is now opted out. Automated contact is blocked.
 
 31
-00:02:25,965 --> 00:02:30,881
+00:02:38,117 --> 00:02:43,545
 Back in the main dashboard, a reviewer can
 inspect the score and the activity history.
 
 32
-00:02:31,001 --> 00:02:36,024
+00:02:43,615 --> 00:02:48,936
 Manual handover requires a reason and
 confirmation of the selected lead.
 
 33
-00:02:36,144 --> 00:02:40,228
+00:02:49,081 --> 00:02:53,613
 The database checks eligibility
 again before it records the change.
 
 34
-00:02:40,848 --> 00:02:43,823
+00:02:54,258 --> 00:02:57,596
 The review queue keeps the handover reason visible.
 
 35
-00:02:43,943 --> 00:02:48,453
+00:02:57,666 --> 00:03:02,710
 Unresolved intake issues appear separately,
 even when there's no linked lead.
 
 36
-00:02:49,073 --> 00:02:54,096
+00:03:03,355 --> 00:03:08,889
 These results come from saved live
 Gemini runs on fifty synthetic cases.
 
 37
-00:02:54,216 --> 00:02:59,260
+00:03:08,959 --> 00:03:14,558
 Forty had intent labels. Ten safety
 and intake cases bypassed inference.
 
 38
-00:02:59,380 --> 00:03:05,491
+00:03:14,703 --> 00:03:21,475
 Revised version two found all fifteen hot
 leads, and matched forty-six expected actions.
 
 39
-00:03:05,611 --> 00:03:10,761
+00:03:21,620 --> 00:03:27,645
 Populated field accuracy reached about
 ninety-six percent on this development set.
 
 40
-00:03:11,381 --> 00:03:14,441
+00:03:28,290 --> 00:03:31,777
 Four routing decisions still differed from the labels.
 
 41
-00:03:14,561 --> 00:03:19,904
+00:03:31,847 --> 00:03:37,552
 Two involved extraction errors. Two still
 disagree even with the expected facts.
 
 42
-00:03:20,024 --> 00:03:24,769
+00:03:37,697 --> 00:03:42,997
 That distinction tells us when to revisit
 the rules instead of changing the prompt.
 
 43
-00:03:25,389 --> 00:03:29,772
+00:03:43,642 --> 00:03:48,537
 Finally, here's a local view of a
 previously verified LangSmith trace.
 
 44
-00:03:29,892 --> 00:03:34,659
+00:03:48,607 --> 00:03:53,928
 It shows one synthetic workflow with
 five child runs, using a mocked model.
 
 45
-00:03:34,779 --> 00:03:39,012
+00:03:54,073 --> 00:03:58,819
 Only the run names, outcomes, input
 counts, and timings appear here.
 
 46
-00:03:39,132 --> 00:03:44,005
-The result is a decision a reviewer can
-inspect before anyone contacts a lead.
+00:03:58,964 --> 00:04:03,709
+And that's how a reviewer can see
+exactly why we followed up, or held off.

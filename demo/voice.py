@@ -23,16 +23,19 @@ def render():
         silence = np.zeros(12000, dtype=np.float32)
         sound.append(silence)
         position += len(silence)
-        for line in lines:
-            samples, rate = model.create(line, voice="af_heart", speed=1.0, lang="en-us")
+        for index, line in enumerate(lines):
+            # Give questions and measured results a little more room.
+            speed = 0.96 if line.endswith("?") or name == "evaluation" else (1.01 if index else 0.99)
+            samples, rate = model.create(line, voice="am_michael", speed=speed, lang="en-us")
             assert rate == RATE
             samples = samples * min(2.0, 0.84 / max(0.01, np.max(np.abs(samples))))
             text = line.replace("Pilot A I", "Pilot AI").replace("Fast A P I", "FastAPI")
             subtitles.append([position / RATE, (position+len(samples))/RATE + 0.18, text])
             sound.append(samples)
             position += len(samples)
-            sound.append(np.zeros(7200, dtype=np.float32))
-            position += 7200
+            pause = 10800 if line.endswith("?") else (6000 if index == 0 else 7800)
+            sound.append(np.zeros(pause, dtype=np.float32))
+            position += pause
         shots.append(dict(name=name, start=start/RATE, end=position/RATE, subs=subtitles))
         print(name, round((position-start)/RATE, 2), flush=True)
     print("Seconds", position/RATE)
