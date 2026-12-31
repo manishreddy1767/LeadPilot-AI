@@ -130,3 +130,21 @@ def test_live_schedule_isolated_from_scripts(clock, tmp_path):
     with pytest.raises(ValueError, match="fixtures changed"):
         live.run(client, state)
     assert client.post.call_count == 80
+
+
+def test_single_variant_has_separate_release_gate(clock, tmp_path):
+    from evaluation.regression import assess, render
+    from evaluation.run import ROOT
+
+    client = Mock()
+    client.post.return_value = success()
+    data = live.run(client, tmp_path / "candidate.json", versions=("v2",))
+    baseline = json.loads((ROOT / "reports/live.json").read_text(encoding="utf-8"))
+    assert set(data["rows"]) == {"v2"} and client.post.call_count == 40
+    report = assess(data, baseline)
+    assert report["checks"]["complete"]
+    assert not report["checks"]["hot_recall_preserved"]
+    assert not report["passed"]
+    assert "FAIL" in render(report)
+    data["rows"]["v2"].pop()
+    assert not assess(data, baseline)["checks"]["complete"]

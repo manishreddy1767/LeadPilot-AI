@@ -16,7 +16,7 @@ from src.services.contact_policy import injection, opted_out, sensitive
 from src.utils.audit import audit, on_commit
 
 
-VERSION = "v1"
+VERSION = "v2"
 PROMPTS = Path(__file__).resolve().parents[2] / "prompts"
 QUESTIONS = {
     "need": "What would you like help with?",
@@ -76,7 +76,7 @@ def extract(message: str, model=None, *, webhook_id=None, prompt_version=VERSION
         except (ValidationError, OutputParserException):
             audit("error", **context, stage="model", code="invalid_output", attempt=attempt+1)
             if attempt == 0:
-                prompt += (PROMPTS / f"qualification-repair.{VERSION}.txt").read_text(encoding="utf-8")
+                prompt += (PROMPTS / f"qualification-repair.v1.txt").read_text(encoding="utf-8")
     raise QualificationError("Invalid extraction after three attempts")
 
 

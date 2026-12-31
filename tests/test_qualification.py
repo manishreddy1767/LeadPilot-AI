@@ -52,7 +52,7 @@ def test_qualification_and_replay(sessions):
         assert lead.qualification == result["facts"]
         assert lead.phone is None and lead.score is None
         activity = db.scalars(select(LeadActivity).filter_by(kind="qualification")).one()
-        assert activity.details["prompt_version"] == "v1"
+        assert activity.details["prompt_version"] == "v2"
 
 
 def test_repair_and_untrusted_input():

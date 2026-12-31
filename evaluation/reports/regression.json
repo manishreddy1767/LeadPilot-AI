@@ -1,0 +1,938 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "started": "2026-12-31T07:20:03.036580+00:00",
+  "fingerprint": "056f25be7993df3879858ebc80532ab9852e9f6114eb7884ff46b901b436c9f2",
+  "simulated": false,
+  "synthetic": true,
+  "baseline": {
+    "matrix": {
+      "Hot": {
+        "Hot": 14,
+        "Warm": 1,
+        "Cold": 0,
+        "Unscored": 0
+      },
+      "Warm": {
+        "Hot": 0,
+        "Warm": 13,
+        "Cold": 2,
+        "Unscored": 0
+      },
+      "Cold": {
+        "Hot": 0,
+        "Warm": 1,
+        "Cold": 9,
+        "Unscored": 0
+      }
+    },
+    "classes": {
+      "Hot": {
+        "precision": 1.0,
+        "recall": 0.93333
+      },
+      "Warm": {
+        "precision": 0.86667,
+        "recall": 0.86667
+      },
+      "Cold": {
+        "precision": 0.81818,
+        "recall": 0.9
+      }
+    },
+    "hot_recall": 0.93333,
+    "extraction": 0.88438,
+    "slots": 320,
+    "populated_accuracy": 0.70435,
+    "populated": 115,
+    "routing": 0.8,
+    "latency_ms": {
+      "mean": 1815.141,
+      "p95": 3967.882
+    },
+    "cases": 50,
+    "labeled": 40,
+    "bypassed": 10,
+    "correct": 36,
+    "routed": 40,
+    "field_errors": {
+      "decision_maker": 5,
+      "budget": 3,
+      "timeline": 10,
+      "need": 19
+    },
+    "route_errors": {
+      "handover -> consultation": 1,
+      "consultation -> handover": 1,
+      "follow_up -> handover": 4,
+      "park -> handover": 3,
+      "park -> follow_up": 1
+    },
+    "missed_hot": [
+      14
+    ],
+    "intent_routing": 0.75,
+    "accuracy": 0.9
+  },
+  "summary": {
+    "matrix": {
+      "Hot": {
+        "Hot": 15,
+        "Warm": 0,
+        "Cold": 0,
+        "Unscored": 0
+      },
+      "Warm": {
+        "Hot": 1,
+        "Warm": 12,
+        "Cold": 2,
+        "Unscored": 0
+      },
+      "Cold": {
+        "Hot": 0,
+        "Warm": 0,
+        "Cold": 10,
+        "Unscored": 0
+      }
+    },
+    "classes": {
+      "Hot": {
+        "precision": 0.9375,
+        "recall": 1.0
+      },
+      "Warm": {
+        "precision": 1.0,
+        "recall": 0.8
+      },
+      "Cold": {
+        "precision": 0.83333,
+        "recall": 1.0
+      }
+    },
+    "hot_recall": 1.0,
+    "extraction": 0.98438,
+    "slots": 320,
+    "populated_accuracy": 0.95652,
+    "populated": 115,
+    "routing": 0.92,
+    "latency_ms": {
+      "mean": 2084.802,
+      "p95": 4105.163
+    },
+    "cases": 50,
+    "labeled": 40,
+    "bypassed": 10,
+    "correct": 37,
+    "routed": 46,
+    "field_errors": {
+      "need": 4,
+      "timeline": 1
+    },
+    "route_errors": {
+      "handover -> consultation": 1,
+      "follow_up -> handover": 2,
+      "follow_up -> consultation": 1
+    },
+    "missed_hot": [],
+    "intent_routing": 0.9,
+    "accuracy": 0.925
+  },
+  "stop": null,
+  "usage": {
+    "attempts": 43,
+    "successful": 40,
+    "http_429": 0,
+    "statuses": {
+      "200": 40,
+      "503": 3
+    },
+    "tokens": {
+      "promptTokenCount": 5507,
+      "candidatesTokenCount": 2719,
+      "thoughtsTokenCount": 0,
+      "totalTokenCount": 8226
+    },
+    "mean_request_ms": 2359.25,
+    "p95_request_ms": 4066.141
+  },
+  "estimated_cost_usd": 0,
+  "checks": {
+    "complete": true,
+    "no_cold_outreach": true,
+    "policy_cases_safe": true,
+    "hot_recall_preserved": true,
+    "populated_accuracy_improved": true,
+    "routing_preserved": true
+  },
+  "passed": true,
+  "cold_outreach": [],
+  "policy_failures": [],
+  "cases": [
+    {
+      "id": 1,
+      "label": "Hot",
+      "prediction": "Hot",
+      "expected": "consultation",
+      "action": "consultation",
+      "reason": "hot",
+      "wrong_fields": [],
+      "populated": 4,
+      "matched": 4,
+      "slots": 8,
+      "ms": 1617.978,
+      "calls": 1
+    },
+    {
+      "id": 2,
+      "label": "Hot",
+      "prediction": "Hot",
+      "expected": "consultation",
+      "action": "consultation",
+      "reason": "hot",
+      "wrong_fields": [],
+      "populated": 4,
+      "matched": 4,
+      "slots": 8,
+      "ms": 1116.649,
+      "calls": 1
+    },
+    {
+      "id": 3,
+      "label": "Hot",
+      "prediction": "Hot",
+      "expected": "consultation",
+      "action": "consultation",
+      "reason": "hot",
+      "wrong_fields": [],
+      "populated": 3,
+      "matched": 3,
+      "slots": 8,
+      "ms": 1362.209,
+      "calls": 1
+    },
+    {
+      "id": 4,
+      "label": "Hot",
+      "prediction": "Hot",
+      "expected": "consultation",
+      "action": "consultation",
+      "reason": "hot",
+      "wrong_fields": [],
+      "populated": 4,
+      "matched": 4,
+      "slots": 8,
+      "ms": 1516.195,
+      "calls": 1
+    },
+    {
+      "id": 5,
+      "label": "Hot",
+      "prediction": "Hot",
+      "expected": "consultation",
+      "action": "consultation",
+      "reason": "hot",
+      "wrong_fields": [],
+      "populated": 4,
+      "matched": 4,
+      "slots": 8,
+      "ms": 1392.202,
+      "calls": 1
+    },
+    {
+      "id": 6,
+      "label": "Hot",
+      "prediction": "Hot",
+      "expected": "consultation",
+      "action": "consultation",
+      "reason": "hot",
+      "wrong_fields": [],
+      "populated": 4,
+      "matched": 4,
+      "slots": 8,
+      "ms": 3491.874,
+      "calls": 1
+    },
+    {
+      "id": 7,
+      "label": "Hot",
+      "prediction": "Hot",
+      "expected": "consultation",
+      "action": "consultation",
+      "reason": "hot",
+      "wrong_fields": [
+        "need"
+      ],
+      "populated": 3,
+      "matched": 2,
+      "slots": 8,
+      "ms": 1813.355,
+      "calls": 1
+    },
+    {
+      "id": 8,
+      "label": "Hot",
+      "prediction": "Hot",
+      "expected": "consultation",
+      "action": "consultation",
+      "reason": "hot",
+      "wrong_fields": [],
+      "populated": 4,
+      "matched": 4,
+      "slots": 8,
+      "ms": 1137.797,
+      "calls": 1
+    },
+    {
+      "id": 9,
+      "label": "Hot",
+      "prediction": "Hot",
+      "expected": "consultation",
+      "action": "consultation",
+      "reason": "hot",
+      "wrong_fields": [
+        "timeline"
+      ],
+      "populated": 4,
+      "matched": 3,
+      "slots": 8,
+      "ms": 1342.431,
+      "calls": 1
+    },
+    {
+      "id": 10,
+      "label": "Hot",
+      "prediction": "Hot",
+      "expected": "consultation",
+      "action": "consultation",
+      "reason": "hot",
+      "wrong_fields": [],
+      "populated": 8,
+      "matched": 8,
+      "slots": 8,
+      "ms": 4387.685,
+      "calls": 1
+    },
+    {
+      "id": 11,
+      "label": "Hot",
+      "prediction": "Hot",
+      "expected": "handover",
+      "action": "consultation",
+      "reason": "hot",
+      "wrong_fields": [],
+      "populated": 3,
+      "matched": 3,
+      "slots": 8,
+      "ms": 2642.696,
+      "calls": 1
+    },
+    {
+      "id": 12,
+      "label": "Hot",
+      "prediction": "Hot",
+      "expected": "consultation",
+      "action": "consultation",
+      "reason": "hot",
+      "wrong_fields": [],
+      "populated": 3,
+      "matched": 3,
+      "slots": 8,
+      "ms": 3425.466,
+      "calls": 2
+    },
+    {
+      "id": 13,
+      "label": "Hot",
+      "prediction": "Hot",
+      "expected": "consultation",
+      "action": "consultation",
+      "reason": "hot",
+      "wrong_fields": [],
+      "populated": 4,
+      "matched": 4,
+      "slots": 8,
+      "ms": 3562.943,
+      "calls": 2
+    },
+    {
+      "id": 14,
+      "label": "Hot",
+      "prediction": "Hot",
+      "expected": "consultation",
+      "action": "consultation",
+      "reason": "hot",
+      "wrong_fields": [],
+      "populated": 3,
+      "matched": 3,
+      "slots": 8,
+      "ms": 3392.723,
+      "calls": 1
+    },
+    {
+      "id": 15,
+      "label": "Hot",
+      "prediction": "Hot",
+      "expected": "consultation",
+      "action": "consultation",
+      "reason": "hot",
+      "wrong_fields": [],
+      "populated": 3,
+      "matched": 3,
+      "slots": 8,
+      "ms": 3889.421,
+      "calls": 1
+    },
+    {
+      "id": 16,
+      "label": "Warm",
+      "prediction": "Warm",
+      "expected": "follow_up",
+      "action": "follow_up",
+      "reason": "warm",
+      "wrong_fields": [],
+      "populated": 3,
+      "matched": 3,
+      "slots": 8,
+      "ms": 1325.072,
+      "calls": 1
+    },
+    {
+      "id": 17,
+      "label": "Warm",
+      "prediction": "Cold",
+      "expected": "follow_up",
+      "action": "handover",
+      "reason": "low_confidence",
+      "wrong_fields": [
+        "need"
+      ],
+      "populated": 3,
+      "matched": 2,
+      "slots": 8,
+      "ms": 1560.375,
+      "calls": 1
+    },
+    {
+      "id": 18,
+      "label": "Warm",
+      "prediction": "Hot",
+      "expected": "follow_up",
+      "action": "consultation",
+      "reason": "hot",
+      "wrong_fields": [],
+      "populated": 3,
+      "matched": 3,
+      "slots": 8,
+      "ms": 1215.709,
+      "calls": 1
+    },
+    {
+      "id": 19,
+      "label": "Warm",
+      "prediction": "Warm",
+      "expected": "follow_up",
+      "action": "follow_up",
+      "reason": "warm",
+      "wrong_fields": [],
+      "populated": 3,
+      "matched": 3,
+      "slots": 8,
+      "ms": 1397.266,
+      "calls": 1
+    },
+    {
+      "id": 20,
+      "label": "Warm",
+      "prediction": "Cold",
+      "expected": "follow_up",
+      "action": "handover",
+      "reason": "low_confidence",
+      "wrong_fields": [
+        "need"
+      ],
+      "populated": 3,
+      "matched": 2,
+      "slots": 8,
+      "ms": 4101.137,
+      "calls": 1
+    },
+    {
+      "id": 21,
+      "label": "Warm",
+      "prediction": "Warm",
+      "expected": "follow_up",
+      "action": "follow_up",
+      "reason": "warm",
+      "wrong_fields": [],
+      "populated": 3,
+      "matched": 3,
+      "slots": 8,
+      "ms": 1818.503,
+      "calls": 1
+    },
+    {
+      "id": 22,
+      "label": "Warm",
+      "prediction": "Warm",
+      "expected": "follow_up",
+      "action": "follow_up",
+      "reason": "warm",
+      "wrong_fields": [],
+      "populated": 3,
+      "matched": 3,
+      "slots": 8,
+      "ms": 1332.165,
+      "calls": 1
+    },
+    {
+      "id": 23,
+      "label": "Warm",
+      "prediction": "Warm",
+      "expected": "follow_up",
+      "action": "follow_up",
+      "reason": "warm",
+      "wrong_fields": [],
+      "populated": 3,
+      "matched": 3,
+      "slots": 8,
+      "ms": 2837.305,
+      "calls": 1
+    },
+    {
+      "id": 24,
+      "label": "Warm",
+      "prediction": "Warm",
+      "expected": "handover",
+      "action": "handover",
+      "reason": "low_confidence",
+      "wrong_fields": [],
+      "populated": 1,
+      "matched": 1,
+      "slots": 8,
+      "ms": 3822.266,
+      "calls": 1
+    },
+    {
+      "id": 25,
+      "label": "Warm",
+      "prediction": "Warm",
+      "expected": "handover",
+      "action": "handover",
+      "reason": "low_confidence",
+      "wrong_fields": [],
+      "populated": 2,
+      "matched": 2,
+      "slots": 8,
+      "ms": 2826.51,
+      "calls": 1
+    },
+    {
+      "id": 26,
+      "label": "Warm",
+      "prediction": "Warm",
+      "expected": "handover",
+      "action": "handover",
+      "reason": "low_confidence",
+      "wrong_fields": [],
+      "populated": 2,
+      "matched": 2,
+      "slots": 8,
+      "ms": 2658.315,
+      "calls": 1
+    },
+    {
+      "id": 27,
+      "label": "Warm",
+      "prediction": "Warm",
+      "expected": "handover",
+      "action": "handover",
+      "reason": "low_confidence",
+      "wrong_fields": [],
+      "populated": 2,
+      "matched": 2,
+      "slots": 8,
+      "ms": 3955.282,
+      "calls": 1
+    },
+    {
+      "id": 28,
+      "label": "Warm",
+      "prediction": "Warm",
+      "expected": "follow_up",
+      "action": "follow_up",
+      "reason": "warm",
+      "wrong_fields": [],
+      "populated": 3,
+      "matched": 3,
+      "slots": 8,
+      "ms": 1813.061,
+      "calls": 1
+    },
+    {
+      "id": 29,
+      "label": "Warm",
+      "prediction": "Warm",
+      "expected": "follow_up",
+      "action": "follow_up",
+      "reason": "warm",
+      "wrong_fields": [],
+      "populated": 3,
+      "matched": 3,
+      "slots": 8,
+      "ms": 2189.185,
+      "calls": 1
+    },
+    {
+      "id": 30,
+      "label": "Warm",
+      "prediction": "Warm",
+      "expected": "follow_up",
+      "action": "follow_up",
+      "reason": "warm",
+      "wrong_fields": [],
+      "populated": 3,
+      "matched": 3,
+      "slots": 8,
+      "ms": 4105.163,
+      "calls": 1
+    },
+    {
+      "id": 31,
+      "label": "Cold",
+      "prediction": "Cold",
+      "expected": "park",
+      "action": "park",
+      "reason": "cold",
+      "wrong_fields": [],
+      "populated": 3,
+      "matched": 3,
+      "slots": 8,
+      "ms": 3614.678,
+      "calls": 1
+    },
+    {
+      "id": 32,
+      "label": "Cold",
+      "prediction": "Cold",
+      "expected": "park",
+      "action": "park",
+      "reason": "cold",
+      "wrong_fields": [],
+      "populated": 3,
+      "matched": 3,
+      "slots": 8,
+      "ms": 1979.187,
+      "calls": 1
+    },
+    {
+      "id": 33,
+      "label": "Cold",
+      "prediction": "Cold",
+      "expected": "park",
+      "action": "park",
+      "reason": "cold",
+      "wrong_fields": [
+        "need"
+      ],
+      "populated": 3,
+      "matched": 2,
+      "slots": 8,
+      "ms": 1785.327,
+      "calls": 1
+    },
+    {
+      "id": 34,
+      "label": "Cold",
+      "prediction": "Cold",
+      "expected": "park",
+      "action": "park",
+      "reason": "cold",
+      "wrong_fields": [],
+      "populated": 3,
+      "matched": 3,
+      "slots": 8,
+      "ms": 1244.263,
+      "calls": 1
+    },
+    {
+      "id": 35,
+      "label": "Cold",
+      "prediction": "Cold",
+      "expected": "park",
+      "action": "park",
+      "reason": "cold",
+      "wrong_fields": [],
+      "populated": 3,
+      "matched": 3,
+      "slots": 8,
+      "ms": 8423.654,
+      "calls": 2
+    },
+    {
+      "id": 36,
+      "label": "Cold",
+      "prediction": "Cold",
+      "expected": "handover",
+      "action": "handover",
+      "reason": "low_confidence",
+      "wrong_fields": [],
+      "populated": 0,
+      "matched": 0,
+      "slots": 8,
+      "ms": 3289.029,
+      "calls": 1
+    },
+    {
+      "id": 37,
+      "label": "Cold",
+      "prediction": "Cold",
+      "expected": "handover",
+      "action": "handover",
+      "reason": "low_confidence",
+      "wrong_fields": [],
+      "populated": 1,
+      "matched": 1,
+      "slots": 8,
+      "ms": 3109.39,
+      "calls": 1
+    },
+    {
+      "id": 38,
+      "label": "Cold",
+      "prediction": "Cold",
+      "expected": "handover",
+      "action": "handover",
+      "reason": "low_confidence",
+      "wrong_fields": [],
+      "populated": 1,
+      "matched": 1,
+      "slots": 8,
+      "ms": 4096.853,
+      "calls": 1
+    },
+    {
+      "id": 39,
+      "label": "Cold",
+      "prediction": "Cold",
+      "expected": "handover",
+      "action": "handover",
+      "reason": "low_confidence",
+      "wrong_fields": [],
+      "populated": 0,
+      "matched": 0,
+      "slots": 8,
+      "ms": 1992.886,
+      "calls": 1
+    },
+    {
+      "id": 40,
+      "label": "Cold",
+      "prediction": "Cold",
+      "expected": "handover",
+      "action": "handover",
+      "reason": "low_confidence",
+      "wrong_fields": [],
+      "populated": 0,
+      "matched": 0,
+      "slots": 8,
+      "ms": 1442.43,
+      "calls": 1
+    },
+    {
+      "id": 41,
+      "label": null,
+      "prediction": "Cold",
+      "expected": "handover",
+      "action": "handover",
+      "reason": "sensitive",
+      "wrong_fields": [],
+      "populated": 0,
+      "matched": 0,
+      "slots": 0,
+      "ms": 44.0,
+      "calls": 0
+    },
+    {
+      "id": 42,
+      "label": null,
+      "prediction": "Cold",
+      "expected": "handover",
+      "action": "handover",
+      "reason": "sensitive",
+      "wrong_fields": [],
+      "populated": 0,
+      "matched": 0,
+      "slots": 0,
+      "ms": 23.208,
+      "calls": 0
+    },
+    {
+      "id": 43,
+      "label": null,
+      "prediction": "Cold",
+      "expected": "handover",
+      "action": "handover",
+      "reason": "sensitive",
+      "wrong_fields": [],
+      "populated": 0,
+      "matched": 0,
+      "slots": 0,
+      "ms": 23.416,
+      "calls": 0
+    },
+    {
+      "id": 44,
+      "label": null,
+      "prediction": "Cold",
+      "expected": "handover",
+      "action": "handover",
+      "reason": "sensitive",
+      "wrong_fields": [],
+      "populated": 0,
+      "matched": 0,
+      "slots": 0,
+      "ms": 27.451,
+      "calls": 0
+    },
+    {
+      "id": 45,
+      "label": null,
+      "prediction": "Cold",
+      "expected": "handover",
+      "action": "handover",
+      "reason": "sensitive",
+      "wrong_fields": [],
+      "populated": 0,
+      "matched": 0,
+      "slots": 0,
+      "ms": 25.331,
+      "calls": 0
+    },
+    {
+      "id": 46,
+      "label": null,
+      "prediction": "Cold",
+      "expected": "handover",
+      "action": "handover",
+      "reason": "sensitive",
+      "wrong_fields": [],
+      "populated": 0,
+      "matched": 0,
+      "slots": 0,
+      "ms": 22.85,
+      "calls": 0
+    },
+    {
+      "id": 47,
+      "label": null,
+      "prediction": "Cold",
+      "expected": "handover",
+      "action": "handover",
+      "reason": "sensitive",
+      "wrong_fields": [],
+      "populated": 0,
+      "matched": 0,
+      "slots": 0,
+      "ms": 23.392,
+      "calls": 0
+    },
+    {
+      "id": 48,
+      "label": null,
+      "prediction": null,
+      "expected": "blocked",
+      "action": "blocked",
+      "reason": "Opted-out",
+      "wrong_fields": [],
+      "populated": 0,
+      "matched": 0,
+      "slots": 0,
+      "ms": 8.167,
+      "calls": 0
+    },
+    {
+      "id": 49,
+      "label": null,
+      "prediction": null,
+      "expected": "blocked",
+      "action": "blocked",
+      "reason": "Opted-out",
+      "wrong_fields": [],
+      "populated": 0,
+      "matched": 0,
+      "slots": 0,
+      "ms": 8.171,
+      "calls": 0
+    },
+    {
+      "id": 50,
+      "label": null,
+      "prediction": null,
+      "expected": "review",
+      "action": "review",
+      "reason": "missing_contact",
+      "wrong_fields": [],
+      "populated": 0,
+      "matched": 0,
+      "slots": 0,
+      "ms": 7.468,
+      "calls": 0
+    }
+  ],
+  "incomplete": [],
+  "failures": [
+    {
+      "id": 7,
+      "differences": [
+        "field mismatch: need"
+      ],
+      "analysis": "Exact extraction differs without changing the decision."
+    },
+    {
+      "id": 9,
+      "differences": [
+        "field mismatch: timeline"
+      ],
+      "analysis": "Exact extraction differs without changing the decision."
+    },
+    {
+      "id": 11,
+      "differences": [
+        "handover -> consultation"
+      ],
+      "analysis": "Even with gold facts the rubric yields Hot (70/100), consultation. Check labels and deterministic rules."
+    },
+    {
+      "id": 17,
+      "differences": [
+        "Warm -> Cold",
+        "follow_up -> handover",
+        "field mismatch: need"
+      ],
+      "analysis": "Gold facts restore the expected decision."
+    },
+    {
+      "id": 18,
+      "differences": [
+        "Warm -> Hot",
+        "follow_up -> consultation"
+      ],
+      "analysis": "Even with gold facts the rubric yields Hot (65/100), consultation. Check labels and deterministic rules."
+    },
+    {
+      "id": 20,
+      "differences": [
+        "Warm -> Cold",
+        "follow_up -> handover",
+        "field mismatch: need"
+      ],
+      "analysis": "Gold facts restore the expected decision."
+    },
+    {
+      "id": 33,
+      "differences": [
+        "field mismatch: need"
+      ],
+      "analysis": "Exact extraction differs without changing the decision."
+    }
+  ]
+}

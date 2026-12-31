@@ -175,9 +175,7 @@ def evaluate():
 def failures(rows):
     notes = {
         11: "Three buying signals plus contact reach 80% coverage despite missing timing. The label expects review.",
-        14: "French timing 'demain' is not recognized by the English timeline rules.",
         18: "90 days earns 15 points. Total hits the inclusive 65-point Hot threshold despite the Warm label.",
-        28: "Spanish duration '6 meses' is not recognized, reducing confidence below 80%.",
     }
     problems = []
     for r in rows:
@@ -191,8 +189,8 @@ def failures(rows):
         if differences:
             cause = notes.get(r["id"], "Inspect scoring and routing evidence.")
             if r["wrong_fields"]:
-                cause = ("Script supplied a disputed timeline that passed quote matching."
-                         if r["id"] == 40 else "Script omitted a labeled field.")
+                cause = ("A model field was omitted or rejected." if r["id"] != 33 else
+                         "The retained low-intent quote includes 'Only' while the label uses 'browsing'.")
             problems.append(dict(id=r["id"], differences=differences, analysis=cause))
     return problems
 

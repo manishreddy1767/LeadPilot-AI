@@ -1,8 +1,8 @@
 # Lead scoring rubric v2
 
 The engine adds up to 100 points without a model, credentials, network access
-or a clock. These are initial policy choices. Recall has not been measured on
-labeled leads.
+or a clock. These are initial policy choices. The [live evaluation](../evaluation/reports/live.md)
+uses synthetic examples and does not measure production recall.
 
 | Signal | Points | Evidence counted |
 | --- | ---: | --- |
@@ -13,9 +13,12 @@ labeled leads.
 | Contact quality | 10 | Five each for email and phone passing webhook format checks. CRM fields take precedence over extracted suggestions. Format does not establish ownership or deliverability. |
 
 Missing, unrecognized and uncertain evidence earns zero. The denominator
-always stays at 100. Rules use English text patterns and rely on the upstream
-extraction to identify relevant quotes. They can miss unusual wording or
-misinterpret a negation. Company and location carry no points.
+always stays at 100. Timing rules also recognize selected non-English expressions
+such as French "demain", Spanish "mañana" and "6 meses". The CRM retains the
+original quote. Scoring converts durations to the same day bands without
+inventing calendar dates. Ambiguous timing is withheld when uncertainty or
+multiple candidate time expressions are detected. Coverage is heuristic.
+Company and location carry no points.
 
 ## Labels and review
 
@@ -23,7 +26,11 @@ misinterpret a negation. Company and location carry no points.
   timing (25) and both contact methods (10) suffice without a budget or
   approval role. This favors recall.
 - Warm starts at 35 and includes totals above 64 without a stated need.
-- Cold is below 35. Sparse evidence can produce Cold even for a promising lead.
+- Cold is below 35 or has an explicit negative need. A negative need overrides
+  buying signals and contradictory evidence requires review. Before any
+  consultation or follow-up, routing checks linked messages and saved need
+  for low intent, including "only browsing". A conflicting non-Cold score
+  results in handover without outreach.
 
 Confidence is the fraction of the five signals with recognized positive or
 explicit negative evidence. An explicit negative contributes zero points.

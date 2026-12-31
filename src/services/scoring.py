@@ -7,6 +7,7 @@ from pydantic import BaseModel, ValidationError
 from src.models.crm import Lead, LeadActivity, LeadScore, LeadStatus
 from src.models.webhooks import Submission
 from src.utils.audit import on_commit
+from src.services.evidence import canonical_time, low_intent
 
 
 class Signal(BaseModel):
@@ -38,6 +39,7 @@ def clean(value) -> str:
 
 
 def timeline(text: str) -> Signal:
+    text = canonical_time(text)
     missing = Signal(points=0, evidence="unresolved timing")
     if re.fullmatch(r"(asap|urgent|immediate(?:ly)?|today|tomorrow|right now|now|"
                     r"(this|next) (week|month))", text):
@@ -74,7 +76,7 @@ def evaluate(facts: dict) -> ScoreReport:
     need = clean(facts.get("need"))
     budget = clean(facts.get("budget"))
     authority = clean(facts.get("decision_maker"))
-    stated = bool(re.search(r"[^\W\d_]{3}", need)) and need not in {
+    stated = not low_intent(need) and bool(re.search(r"[^\W\d_]{3}", need)) and need not in {
         "yes", "just browsing", "browsing", "nothing", "later", "pending", "not sure", "information", "something", "unspecified"
     }
     funded = bool(re.fullmatch(
@@ -108,11 +110,15 @@ def evaluate(facts: dict) -> ScoreReport:
     known_negative = set()
     for key, phrases in negatives.items():
         value = facts.get(key)
-        if isinstance(value, str) and value.strip().lower().rstrip(".!") in phrases:
+        if (key == "need" and low_intent(value)) or (
+            isinstance(value, str) and value.strip().lower().rstrip(".!") in phrases
+        ):
             known_negative.add(key)
             signals[key] = Signal(points=0, evidence=f"explicit negative {key}")
     confidence = (sum(signal.points > 0 for signal in signals.values()) + len(known_negative)) / len(signals)
-    if stated and points >= 65:
+    if "need" in known_negative:
+        score = LeadScore.COLD
+    elif stated and points >= 65:
         score = LeadScore.HOT
     elif points >= 35:
         score = LeadScore.WARM

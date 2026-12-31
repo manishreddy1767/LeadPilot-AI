@@ -112,12 +112,15 @@ class Gemini:
         self.halt("request attempts exhausted")
 
 
-def run(client, path=CHECKPOINT):
+def run(client, path=CHECKPOINT, *, versions=VERSIONS):
+    if not versions or not set(versions) <= set(VERSIONS):
+        raise ValueError("Unknown prompt version")
     cases = load_cases()
     digest = sha256(json.dumps(cases, sort_keys=True).encode())
     for prompt in sorted(PROMPTS.glob("qualification*.txt")):
         digest.update(prompt.read_text(encoding="utf-8").encode())
-    data = dict(model=MODEL, fingerprint=digest.hexdigest(), rows={v: [] for v in VERSIONS},
+    digest.update(json.dumps(versions).encode())
+    data = dict(model=MODEL, fingerprint=digest.hexdigest(), rows={v: [] for v in versions},
                 requests=[], started=datetime.now(UTC).isoformat())
     if path.exists():
         prior = json.loads(path.read_text(encoding="utf-8"))
@@ -127,11 +130,13 @@ def run(client, path=CHECKPOINT):
     model = Gemini(client, data, path)
     data["stop"] = None
     with TemporaryDirectory() as folder, tracing_context(enabled=False):
-        engines = {v: create_db_engine(f"sqlite:///{folder}/{v}.db") for v in VERSIONS}
+        engines = {v: create_db_engine(f"sqlite:///{folder}/{v}.db") for v in versions}
         try:
             sessions = {v: init_db(e) for v, e in engines.items()}
-            graphs = {v: build_graph(sessions[v], model=model, prompt_version=v) for v in VERSIONS}
+            graphs = {v: build_graph(sessions[v], model=model, prompt_version=v) for v in versions}
             for version, case in schedule(cases):
+                if version not in versions:
+                    continue
                 key = case["id"]
                 if any(r["id"] == key for r in data["rows"][version]):
                     continue
@@ -156,14 +161,18 @@ def run(client, path=CHECKPOINT):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--confirmed-free-tier", action="store_true", required=True)
-    parser.parse_args()
+    parser.add_argument("--v2-regression", action="store_true")
+    args = parser.parse_args()
     logging.disable(logging.CRITICAL)
     config = dotenv_values(ROOT.parent / ".env")
     if config.get("GEMINI_MODEL") != MODEL or not config.get("GOOGLE_API_KEY"):
         raise SystemExit("Check free-tier model and key configuration.")
     with httpx.Client(headers={"x-goog-api-key": config["GOOGLE_API_KEY"]},
                       follow_redirects=False, timeout=45) as client:
-        run(client)
+        if args.v2_regression:
+            run(client, CHECKPOINT.with_name("gemini-v2-regression.json"), versions=("v2",))
+        else:
+            run(client)
 
 
 if __name__ == "__main__":

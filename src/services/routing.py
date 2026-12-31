@@ -7,6 +7,7 @@ from sqlalchemy import func, select, text
 from src.models.crm import FollowUp, Lead, LeadActivity, LeadScore, LeadStatus, WebhookEvent
 from src.services.contact_policy import opted_out, sensitive
 from src.utils.audit import on_commit
+from src.services.evidence import low_intent
 
 
 MAX_MESSAGES = 3
@@ -66,6 +67,10 @@ def route_lead(sessions, lead_id: int, *, reply_event_id: int | None = None,
         if (sensitive_case or lead.qualification.get("sensitive")
                 or sensitive(lead.qualification.get("need")) or any(map(sensitive, messages.values()))):
             reason = "sensitive"
+        elif lead.score != LeadScore.COLD and (
+            low_intent(lead.qualification.get("need")) or any(map(low_intent, messages.values()))
+        ):
+            reason = "conflicting_intent"
         elif lead.confidence is None or lead.confidence < 0.8:
             reason = "low_confidence"
         elif report.get("needs_review"):

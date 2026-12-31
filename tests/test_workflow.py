@@ -202,7 +202,7 @@ def test_audit_and_exhausted_retries(workflow, caplog):
         r["event"] for r in records
     }
     output = next(r for r in records if r["event"] == "model_output")
-    assert output["model_version"] == "injected" and output["prompt_version"] == "v1"
+    assert output["model_version"] == "injected" and output["prompt_version"] == "v2"
     assert "name" in output["fields"]
     assert sum(r.get("code") == "transient" for r in records) == 3
     for secret in ("private", "example.invalid", "12025550123", "CRM demo", "$500"):

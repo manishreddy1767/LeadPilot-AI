@@ -4,8 +4,8 @@ Simulated workflow results only. No live LLM accuracy or prompt quality is measu
 
 | Prompt | Hot recall | Extraction | Populated | Routing | Identity | Mean / P95 ms | Calls | Est. USD |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| v1 | 86.67% | 98.44% | 96.52% | 86.00% | 100.00% | 27.67 / 39.489 | 41 | 0.00353975 |
-| v2 | 86.67% | 98.44% | 96.52% | 86.00% | 100.00% | 28.814 / 35.643 | 41 | 0.00280175 |
+| v1 | 93.33% | 99.38% | 98.26% | 94.00% | 100.00% | 22.913 / 25.23 | 41 | 0.00353975 |
+| v2 | 93.33% | 99.38% | 98.26% | 94.00% | 100.00% | 23.725 / 27.488 | 41 | 0.00335750 |
 
 The scripts are fixed across variants. Only the input token estimate responds to prompt wording. Local timing varies between runs.
 
@@ -21,42 +21,32 @@ The scripts are fixed across variants. Only the input token estimate responds to
 
 | Actual | Hot | Warm | Cold | Unscored | Precision | Recall |
 |---|---:|---:|---:|---:|---:|---:|
-| Hot | 13 | 2 | 0 | 0 | 92.86% | 86.67% |
-| Warm | 1 | 14 | 0 | 0 | 87.50% | 93.33% |
+| Hot | 14 | 1 | 0 | 0 | 93.33% | 93.33% |
+| Warm | 1 | 14 | 0 | 0 | 93.33% | 93.33% |
 | Cold | 0 | 0 | 10 | 0 | 100.00% | 100.00% |
 
 Estimated tokens 7435 input and 1681 output.
 
 ### Failure analysis
 
-- Case 6 (field mismatch: timeline). Script omitted a labeled field.
 - Case 11 (handover -> consultation). Three buying signals plus contact reach 80% coverage despite missing timing. The label expects review.
-- Case 12 (Hot -> Warm, consultation -> handover, field mismatch: budget). Script omitted a labeled field.
-- Case 14 (Hot -> Warm, consultation -> handover). French timing 'demain' is not recognized by the English timeline rules.
+- Case 12 (Hot -> Warm, consultation -> handover, field mismatch: budget). A model field was omitted or rejected.
 - Case 18 (Warm -> Hot, follow_up -> consultation). 90 days earns 15 points. Total hits the inclusive 65-point Hot threshold despite the Warm label.
-- Case 19 (follow_up -> handover, field mismatch: timeline). Script omitted a labeled field.
-- Case 28 (follow_up -> handover). Spanish duration '6 meses' is not recognized, reducing confidence below 80%.
-- Case 32 (park -> handover, field mismatch: budget). Script omitted a labeled field.
-- Case 40 (field mismatch: timeline). Script supplied a disputed timeline that passed quote matching.
+- Case 33 (field mismatch: need). The retained low-intent quote includes 'Only' while the label uses 'browsing'.
 
 ## v2 actual rows and predicted columns
 
 | Actual | Hot | Warm | Cold | Unscored | Precision | Recall |
 |---|---:|---:|---:|---:|---:|---:|
-| Hot | 13 | 2 | 0 | 0 | 92.86% | 86.67% |
-| Warm | 1 | 14 | 0 | 0 | 87.50% | 93.33% |
+| Hot | 14 | 1 | 0 | 0 | 93.33% | 93.33% |
+| Warm | 1 | 14 | 0 | 0 | 93.33% | 93.33% |
 | Cold | 0 | 0 | 10 | 0 | 100.00% | 100.00% |
 
-Estimated tokens 4483 input and 1681 output.
+Estimated tokens 6706 input and 1681 output.
 
 ### Failure analysis
 
-- Case 6 (field mismatch: timeline). Script omitted a labeled field.
 - Case 11 (handover -> consultation). Three buying signals plus contact reach 80% coverage despite missing timing. The label expects review.
-- Case 12 (Hot -> Warm, consultation -> handover, field mismatch: budget). Script omitted a labeled field.
-- Case 14 (Hot -> Warm, consultation -> handover). French timing 'demain' is not recognized by the English timeline rules.
+- Case 12 (Hot -> Warm, consultation -> handover, field mismatch: budget). A model field was omitted or rejected.
 - Case 18 (Warm -> Hot, follow_up -> consultation). 90 days earns 15 points. Total hits the inclusive 65-point Hot threshold despite the Warm label.
-- Case 19 (follow_up -> handover, field mismatch: timeline). Script omitted a labeled field.
-- Case 28 (follow_up -> handover). Spanish duration '6 meses' is not recognized, reducing confidence below 80%.
-- Case 32 (park -> handover, field mismatch: budget). Script omitted a labeled field.
-- Case 40 (field mismatch: timeline). Script supplied a disputed timeline that passed quote matching.
+- Case 33 (field mismatch: need). The retained low-intent quote includes 'Only' while the label uses 'browsing'.

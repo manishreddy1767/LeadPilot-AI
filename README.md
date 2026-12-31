@@ -108,7 +108,7 @@ result = qualify_event(sessions, event_id=1)  # replace with your CRM row ID
 
 Only New and Qualifying leads are eligible. Nonblank message text goes to
 Gemini and can contain personal data. Keep tracing disabled unless approved.
-The v1 prompts separate untrusted text from instructions. The agent validates
+The qualification prompts separate untrusted text from instructions. The agent validates
 the schema, retries malformed responses twice and discards values absent
 from the message before normalizing contacts. Exact quotes can still be
 misinterpreted. Treat extracted facts as unverified.
@@ -223,7 +223,7 @@ manual review. No detector guarantees coverage of every language or wording.
 Run `.venv\Scripts\python.exe -m evaluation.run` from the repository root.
 The harness reads [50 labeled cases](evaluation/cases.json), uses isolated
 temporary SQLite databases, disables tracing and replays identical scripted
-outputs for qualification prompts v1 and v2. Production defaults to v1.
+outputs for qualification prompts v1 and v2. Production defaults to revised v2. Pass prompt_version="v1" for the earlier prompt.
 See [simulated results](evaluation/reports/simulated.md) and
 [per-case JSON](evaluation/reports/simulated.json). These results measure
 the local workflow under fixed mock assumptions. They cannot establish LLM
@@ -278,7 +278,7 @@ offline evaluation do not opt into this exporter.
 
 ## Live Gemini evaluation
 
-[Live Markdown](evaluation/reports/live.md) and [live JSON](evaluation/reports/live.json)
+The original [live Markdown](evaluation/reports/live.md) and [live JSON](evaluation/reports/live.json)
 are separate from the scripted baseline. The responses are from Gemini on
 synthetic data. The results describe this workflow and these labels only.
 
@@ -310,3 +310,25 @@ remains incomplete. The ignored evaluation/results/gemini-live.json checkpoint
 records timings, provider token counts, status and evaluated outcomes without
 raw replies, keys or contact values. Its model and fixture fingerprint must
 match to resume. Temporary CRM files are discarded at process exit.
+
+### Candidate regression
+
+The [live regression report](evaluation/reports/regression.md) compares the
+revised v2 workflow with the saved v2 baseline. The new prompt requests
+concise, verbatim service descriptions. A shared extraction step preserves
+source-language timing, rejects uncertain timing and keeps explicit negative
+evidence. Before drafting, the router checks for low intent independently
+of the score. Contradictions go to review. The synthetic cases informed
+these changes, so the comparison is for regression testing.
+
+To regenerate only the candidate, first follow the free-tier checks above.
+The second command works from the local candidate checkpoint without a key.
+
+```powershell
+.venv\Scripts\python.exe -m evaluation.live --confirmed-free-tier --v2-regression
+.venv\Scripts\python.exe -m evaluation.regression
+```
+
+This uses a separate ignored checkpoint and leaves the historical paired
+reports untouched. A new paired run with changed prompts requires archiving
+the original checkpoint and baseline reports first.

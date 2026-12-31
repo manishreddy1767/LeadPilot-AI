@@ -3,6 +3,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, StringConstraints, ValidationError
 
 from src.models.webhooks import Submission
+from src.services.evidence import refine
 
 
 Quote = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
@@ -33,4 +34,4 @@ class Extraction(BaseModel):
                     continue
                 value = getattr(contact, field)
             facts[field] = value
-        return facts
+        return refine(facts, message)

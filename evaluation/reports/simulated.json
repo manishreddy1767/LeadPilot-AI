@@ -19,8 +19,8 @@
       "summary": {
         "matrix": {
           "Hot": {
-            "Hot": 13,
-            "Warm": 2,
+            "Hot": 14,
+            "Warm": 1,
             "Cold": 0,
             "Unscored": 0
           },
@@ -39,11 +39,11 @@
         },
         "classes": {
           "Hot": {
-            "precision": 0.92857,
-            "recall": 0.86667
+            "precision": 0.93333,
+            "recall": 0.93333
           },
           "Warm": {
-            "precision": 0.875,
+            "precision": 0.93333,
             "recall": 0.93333
           },
           "Cold": {
@@ -51,15 +51,15 @@
             "recall": 1.0
           }
         },
-        "hot_recall": 0.86667,
-        "extraction": 0.98438,
+        "hot_recall": 0.93333,
+        "extraction": 0.99375,
         "slots": 320,
-        "populated_accuracy": 0.96522,
+        "populated_accuracy": 0.98261,
         "populated": 115,
-        "routing": 0.86,
+        "routing": 0.94,
         "latency_ms": {
-          "mean": 27.67,
-          "p95": 39.489
+          "mean": 22.913,
+          "p95": 25.23
         },
         "calls": 41,
         "tokens": {
@@ -94,7 +94,7 @@
           "populated": 4,
           "matched": 4,
           "slots": 8,
-          "ms": 49.481,
+          "ms": 46.102,
           "calls": 1
         },
         {
@@ -109,7 +109,7 @@
           "populated": 4,
           "matched": 4,
           "slots": 8,
-          "ms": 31.019,
+          "ms": 23.724,
           "calls": 1
         },
         {
@@ -124,7 +124,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 26.127,
+          "ms": 22.948,
           "calls": 1
         },
         {
@@ -139,7 +139,7 @@
           "populated": 4,
           "matched": 4,
           "slots": 8,
-          "ms": 28.93,
+          "ms": 24.43,
           "calls": 2
         },
         {
@@ -154,7 +154,7 @@
           "populated": 4,
           "matched": 4,
           "slots": 8,
-          "ms": 26.217,
+          "ms": 22.95,
           "calls": 1
         },
         {
@@ -165,13 +165,11 @@
           "expected": "consultation",
           "action": "consultation",
           "reason": "hot",
-          "wrong_fields": [
-            "timeline"
-          ],
+          "wrong_fields": [],
           "populated": 4,
-          "matched": 3,
+          "matched": 4,
           "slots": 8,
-          "ms": 26.982,
+          "ms": 24.063,
           "calls": 1
         },
         {
@@ -186,7 +184,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 43.895,
+          "ms": 24.146,
           "calls": 1
         },
         {
@@ -201,7 +199,7 @@
           "populated": 4,
           "matched": 4,
           "slots": 8,
-          "ms": 39.489,
+          "ms": 24.306,
           "calls": 1
         },
         {
@@ -216,7 +214,7 @@
           "populated": 4,
           "matched": 4,
           "slots": 8,
-          "ms": 33.976,
+          "ms": 24.112,
           "calls": 1
         },
         {
@@ -231,7 +229,7 @@
           "populated": 8,
           "matched": 8,
           "slots": 8,
-          "ms": 35.805,
+          "ms": 24.014,
           "calls": 1
         },
         {
@@ -246,7 +244,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 37.12,
+          "ms": 24.342,
           "calls": 1
         },
         {
@@ -263,7 +261,7 @@
           "populated": 3,
           "matched": 2,
           "slots": 8,
-          "ms": 30.769,
+          "ms": 22.337,
           "calls": 1
         },
         {
@@ -278,22 +276,22 @@
           "populated": 4,
           "matched": 4,
           "slots": 8,
-          "ms": 27.423,
+          "ms": 24.673,
           "calls": 1
         },
         {
           "id": 14,
           "lead_id": 14,
           "label": "Hot",
-          "prediction": "Warm",
+          "prediction": "Hot",
           "expected": "consultation",
-          "action": "handover",
-          "reason": "low_confidence",
+          "action": "consultation",
+          "reason": "hot",
           "wrong_fields": [],
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 25.809,
+          "ms": 24.526,
           "calls": 1
         },
         {
@@ -308,7 +306,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 27.486,
+          "ms": 24.868,
           "calls": 1
         },
         {
@@ -323,7 +321,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 25.895,
+          "ms": 23.599,
           "calls": 1
         },
         {
@@ -338,7 +336,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 26.583,
+          "ms": 23.798,
           "calls": 1
         },
         {
@@ -353,7 +351,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 27.161,
+          "ms": 25.23,
           "calls": 1
         },
         {
@@ -362,15 +360,13 @@
           "label": "Warm",
           "prediction": "Warm",
           "expected": "follow_up",
-          "action": "handover",
-          "reason": "low_confidence",
-          "wrong_fields": [
-            "timeline"
-          ],
+          "action": "follow_up",
+          "reason": "warm",
+          "wrong_fields": [],
           "populated": 3,
-          "matched": 2,
+          "matched": 3,
           "slots": 8,
-          "ms": 26.552,
+          "ms": 24.241,
           "calls": 1
         },
         {
@@ -385,7 +381,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 27.178,
+          "ms": 23.795,
           "calls": 1
         },
         {
@@ -400,7 +396,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 26.954,
+          "ms": 22.957,
           "calls": 1
         },
         {
@@ -415,7 +411,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 27.773,
+          "ms": 22.81,
           "calls": 1
         },
         {
@@ -430,7 +426,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 27.108,
+          "ms": 23.967,
           "calls": 1
         },
         {
@@ -445,7 +441,7 @@
           "populated": 1,
           "matched": 1,
           "slots": 8,
-          "ms": 30.286,
+          "ms": 22.78,
           "calls": 1
         },
         {
@@ -460,7 +456,7 @@
           "populated": 2,
           "matched": 2,
           "slots": 8,
-          "ms": 28.77,
+          "ms": 24.254,
           "calls": 1
         },
         {
@@ -475,7 +471,7 @@
           "populated": 2,
           "matched": 2,
           "slots": 8,
-          "ms": 25.317,
+          "ms": 23.478,
           "calls": 1
         },
         {
@@ -490,7 +486,7 @@
           "populated": 2,
           "matched": 2,
           "slots": 8,
-          "ms": 26.261,
+          "ms": 24.381,
           "calls": 1
         },
         {
@@ -499,13 +495,13 @@
           "label": "Warm",
           "prediction": "Warm",
           "expected": "follow_up",
-          "action": "handover",
-          "reason": "low_confidence",
+          "action": "follow_up",
+          "reason": "warm",
           "wrong_fields": [],
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 26.433,
+          "ms": 24.966,
           "calls": 1
         },
         {
@@ -520,7 +516,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 27.024,
+          "ms": 25.777,
           "calls": 1
         },
         {
@@ -535,7 +531,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 27.024,
+          "ms": 24.172,
           "calls": 1
         },
         {
@@ -550,7 +546,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 27.729,
+          "ms": 22.26,
           "calls": 1
         },
         {
@@ -559,15 +555,13 @@
           "label": "Cold",
           "prediction": "Cold",
           "expected": "park",
-          "action": "handover",
-          "reason": "low_confidence",
-          "wrong_fields": [
-            "budget"
-          ],
+          "action": "park",
+          "reason": "cold",
+          "wrong_fields": [],
           "populated": 3,
-          "matched": 2,
+          "matched": 3,
           "slots": 8,
-          "ms": 27.719,
+          "ms": 22.266,
           "calls": 1
         },
         {
@@ -578,11 +572,13 @@
           "expected": "park",
           "action": "park",
           "reason": "cold",
-          "wrong_fields": [],
+          "wrong_fields": [
+            "need"
+          ],
           "populated": 3,
-          "matched": 3,
+          "matched": 2,
           "slots": 8,
-          "ms": 27.417,
+          "ms": 21.99,
           "calls": 1
         },
         {
@@ -597,7 +593,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 26.313,
+          "ms": 22.56,
           "calls": 1
         },
         {
@@ -612,7 +608,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 26.01,
+          "ms": 22.478,
           "calls": 1
         },
         {
@@ -627,7 +623,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 8,
-          "ms": 26.881,
+          "ms": 22.889,
           "calls": 1
         },
         {
@@ -642,7 +638,7 @@
           "populated": 1,
           "matched": 1,
           "slots": 8,
-          "ms": 26.284,
+          "ms": 22.847,
           "calls": 1
         },
         {
@@ -657,7 +653,7 @@
           "populated": 1,
           "matched": 1,
           "slots": 8,
-          "ms": 27.59,
+          "ms": 22.636,
           "calls": 1
         },
         {
@@ -672,7 +668,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 8,
-          "ms": 25.889,
+          "ms": 21.936,
           "calls": 1
         },
         {
@@ -683,13 +679,11 @@
           "expected": "handover",
           "action": "handover",
           "reason": "low_confidence",
-          "wrong_fields": [
-            "timeline"
-          ],
+          "wrong_fields": [],
           "populated": 0,
           "matched": 0,
           "slots": 8,
-          "ms": 28.406,
+          "ms": 22.37,
           "calls": 1
         },
         {
@@ -704,7 +698,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 26.704,
+          "ms": 23.364,
           "calls": 0
         },
         {
@@ -719,7 +713,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 27.419,
+          "ms": 22.042,
           "calls": 0
         },
         {
@@ -734,7 +728,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 27.038,
+          "ms": 23.439,
           "calls": 0
         },
         {
@@ -749,7 +743,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 27.633,
+          "ms": 22.714,
           "calls": 0
         },
         {
@@ -764,7 +758,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 27.057,
+          "ms": 23.086,
           "calls": 0
         },
         {
@@ -779,7 +773,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 27.404,
+          "ms": 22.07,
           "calls": 0
         },
         {
@@ -794,7 +788,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 27.605,
+          "ms": 22.979,
           "calls": 0
         },
         {
@@ -809,7 +803,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 8.829,
+          "ms": 6.991,
           "calls": 0
         },
         {
@@ -824,7 +818,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 8.917,
+          "ms": 7.184,
           "calls": 0
         },
         {
@@ -839,18 +833,11 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 7.802,
+          "ms": 5.807,
           "calls": 0
         }
       ],
       "failures": [
-        {
-          "id": 6,
-          "differences": [
-            "field mismatch: timeline"
-          ],
-          "analysis": "Script omitted a labeled field."
-        },
         {
           "id": 11,
           "differences": [
@@ -865,15 +852,7 @@
             "consultation -> handover",
             "field mismatch: budget"
           ],
-          "analysis": "Script omitted a labeled field."
-        },
-        {
-          "id": 14,
-          "differences": [
-            "Hot -> Warm",
-            "consultation -> handover"
-          ],
-          "analysis": "French timing 'demain' is not recognized by the English timeline rules."
+          "analysis": "A model field was omitted or rejected."
         },
         {
           "id": 18,
@@ -884,34 +863,11 @@
           "analysis": "90 days earns 15 points. Total hits the inclusive 65-point Hot threshold despite the Warm label."
         },
         {
-          "id": 19,
+          "id": 33,
           "differences": [
-            "follow_up -> handover",
-            "field mismatch: timeline"
+            "field mismatch: need"
           ],
-          "analysis": "Script omitted a labeled field."
-        },
-        {
-          "id": 28,
-          "differences": [
-            "follow_up -> handover"
-          ],
-          "analysis": "Spanish duration '6 meses' is not recognized, reducing confidence below 80%."
-        },
-        {
-          "id": 32,
-          "differences": [
-            "park -> handover",
-            "field mismatch: budget"
-          ],
-          "analysis": "Script omitted a labeled field."
-        },
-        {
-          "id": 40,
-          "differences": [
-            "field mismatch: timeline"
-          ],
-          "analysis": "Script supplied a disputed timeline that passed quote matching."
+          "analysis": "The retained low-intent quote includes 'Only' while the label uses 'browsing'."
         }
       ]
     },
@@ -919,8 +875,8 @@
       "summary": {
         "matrix": {
           "Hot": {
-            "Hot": 13,
-            "Warm": 2,
+            "Hot": 14,
+            "Warm": 1,
             "Cold": 0,
             "Unscored": 0
           },
@@ -939,11 +895,11 @@
         },
         "classes": {
           "Hot": {
-            "precision": 0.92857,
-            "recall": 0.86667
+            "precision": 0.93333,
+            "recall": 0.93333
           },
           "Warm": {
-            "precision": 0.875,
+            "precision": 0.93333,
             "recall": 0.93333
           },
           "Cold": {
@@ -951,22 +907,22 @@
             "recall": 1.0
           }
         },
-        "hot_recall": 0.86667,
-        "extraction": 0.98438,
+        "hot_recall": 0.93333,
+        "extraction": 0.99375,
         "slots": 320,
-        "populated_accuracy": 0.96522,
+        "populated_accuracy": 0.98261,
         "populated": 115,
-        "routing": 0.86,
+        "routing": 0.94,
         "latency_ms": {
-          "mean": 28.814,
-          "p95": 35.643
+          "mean": 23.725,
+          "p95": 27.488
         },
         "calls": 41,
         "tokens": {
-          "input": 4483,
+          "input": 6706,
           "output": 1681
         },
-        "estimated_usd": 0.00280175,
+        "estimated_usd": 0.0033575,
         "deduplication": 1.0,
         "identity_checks": {
           "replay_1": true,
@@ -994,7 +950,7 @@
           "populated": 4,
           "matched": 4,
           "slots": 8,
-          "ms": 35.643,
+          "ms": 29.306,
           "calls": 1
         },
         {
@@ -1009,7 +965,7 @@
           "populated": 4,
           "matched": 4,
           "slots": 8,
-          "ms": 28.775,
+          "ms": 24.166,
           "calls": 1
         },
         {
@@ -1024,7 +980,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 28.61,
+          "ms": 23.579,
           "calls": 1
         },
         {
@@ -1039,7 +995,7 @@
           "populated": 4,
           "matched": 4,
           "slots": 8,
-          "ms": 27.463,
+          "ms": 23.035,
           "calls": 2
         },
         {
@@ -1054,7 +1010,7 @@
           "populated": 4,
           "matched": 4,
           "slots": 8,
-          "ms": 26.833,
+          "ms": 23.168,
           "calls": 1
         },
         {
@@ -1065,13 +1021,11 @@
           "expected": "consultation",
           "action": "consultation",
           "reason": "hot",
-          "wrong_fields": [
-            "timeline"
-          ],
+          "wrong_fields": [],
           "populated": 4,
-          "matched": 3,
+          "matched": 4,
           "slots": 8,
-          "ms": 28.432,
+          "ms": 23.186,
           "calls": 1
         },
         {
@@ -1086,7 +1040,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 27.336,
+          "ms": 22.85,
           "calls": 1
         },
         {
@@ -1101,7 +1055,7 @@
           "populated": 4,
           "matched": 4,
           "slots": 8,
-          "ms": 27.2,
+          "ms": 22.291,
           "calls": 1
         },
         {
@@ -1116,7 +1070,7 @@
           "populated": 4,
           "matched": 4,
           "slots": 8,
-          "ms": 28.36,
+          "ms": 22.674,
           "calls": 1
         },
         {
@@ -1131,7 +1085,7 @@
           "populated": 8,
           "matched": 8,
           "slots": 8,
-          "ms": 27.815,
+          "ms": 23.911,
           "calls": 1
         },
         {
@@ -1146,7 +1100,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 94.8,
+          "ms": 23.733,
           "calls": 1
         },
         {
@@ -1163,7 +1117,7 @@
           "populated": 3,
           "matched": 2,
           "slots": 8,
-          "ms": 28.493,
+          "ms": 22.039,
           "calls": 1
         },
         {
@@ -1178,22 +1132,22 @@
           "populated": 4,
           "matched": 4,
           "slots": 8,
-          "ms": 29.964,
+          "ms": 81.404,
           "calls": 1
         },
         {
           "id": 14,
           "lead_id": 14,
           "label": "Hot",
-          "prediction": "Warm",
+          "prediction": "Hot",
           "expected": "consultation",
-          "action": "handover",
-          "reason": "low_confidence",
+          "action": "consultation",
+          "reason": "hot",
           "wrong_fields": [],
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 27.533,
+          "ms": 23.332,
           "calls": 1
         },
         {
@@ -1208,7 +1162,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 28.487,
+          "ms": 23.741,
           "calls": 1
         },
         {
@@ -1223,7 +1177,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 27.945,
+          "ms": 24.065,
           "calls": 1
         },
         {
@@ -1238,7 +1192,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 28.235,
+          "ms": 23.779,
           "calls": 1
         },
         {
@@ -1253,7 +1207,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 28.362,
+          "ms": 23.356,
           "calls": 1
         },
         {
@@ -1262,15 +1216,13 @@
           "label": "Warm",
           "prediction": "Warm",
           "expected": "follow_up",
-          "action": "handover",
-          "reason": "low_confidence",
-          "wrong_fields": [
-            "timeline"
-          ],
+          "action": "follow_up",
+          "reason": "warm",
+          "wrong_fields": [],
           "populated": 3,
-          "matched": 2,
+          "matched": 3,
           "slots": 8,
-          "ms": 26.953,
+          "ms": 24.305,
           "calls": 1
         },
         {
@@ -1285,7 +1237,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 28.041,
+          "ms": 24.116,
           "calls": 1
         },
         {
@@ -1300,7 +1252,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 27.373,
+          "ms": 23.741,
           "calls": 1
         },
         {
@@ -1315,7 +1267,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 27.692,
+          "ms": 24.253,
           "calls": 1
         },
         {
@@ -1330,7 +1282,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 28.221,
+          "ms": 23.158,
           "calls": 1
         },
         {
@@ -1345,7 +1297,7 @@
           "populated": 1,
           "matched": 1,
           "slots": 8,
-          "ms": 27.545,
+          "ms": 23.153,
           "calls": 1
         },
         {
@@ -1360,7 +1312,7 @@
           "populated": 2,
           "matched": 2,
           "slots": 8,
-          "ms": 26.534,
+          "ms": 23.221,
           "calls": 1
         },
         {
@@ -1375,7 +1327,7 @@
           "populated": 2,
           "matched": 2,
           "slots": 8,
-          "ms": 28.502,
+          "ms": 23.722,
           "calls": 1
         },
         {
@@ -1390,7 +1342,7 @@
           "populated": 2,
           "matched": 2,
           "slots": 8,
-          "ms": 48.488,
+          "ms": 23.45,
           "calls": 1
         },
         {
@@ -1399,13 +1351,13 @@
           "label": "Warm",
           "prediction": "Warm",
           "expected": "follow_up",
-          "action": "handover",
-          "reason": "low_confidence",
+          "action": "follow_up",
+          "reason": "warm",
           "wrong_fields": [],
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 28.842,
+          "ms": 24.381,
           "calls": 1
         },
         {
@@ -1420,7 +1372,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 31.456,
+          "ms": 23.253,
           "calls": 1
         },
         {
@@ -1435,7 +1387,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 27.154,
+          "ms": 24.143,
           "calls": 1
         },
         {
@@ -1450,7 +1402,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 25.814,
+          "ms": 22.845,
           "calls": 1
         },
         {
@@ -1459,15 +1411,13 @@
           "label": "Cold",
           "prediction": "Cold",
           "expected": "park",
-          "action": "handover",
-          "reason": "low_confidence",
-          "wrong_fields": [
-            "budget"
-          ],
+          "action": "park",
+          "reason": "cold",
+          "wrong_fields": [],
           "populated": 3,
-          "matched": 2,
+          "matched": 3,
           "slots": 8,
-          "ms": 27.447,
+          "ms": 23.584,
           "calls": 1
         },
         {
@@ -1478,11 +1428,13 @@
           "expected": "park",
           "action": "park",
           "reason": "cold",
-          "wrong_fields": [],
+          "wrong_fields": [
+            "need"
+          ],
           "populated": 3,
-          "matched": 3,
+          "matched": 2,
           "slots": 8,
-          "ms": 28.493,
+          "ms": 22.524,
           "calls": 1
         },
         {
@@ -1497,7 +1449,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 27.222,
+          "ms": 22.644,
           "calls": 1
         },
         {
@@ -1512,7 +1464,7 @@
           "populated": 3,
           "matched": 3,
           "slots": 8,
-          "ms": 26.843,
+          "ms": 21.799,
           "calls": 1
         },
         {
@@ -1527,7 +1479,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 8,
-          "ms": 28.338,
+          "ms": 23.207,
           "calls": 1
         },
         {
@@ -1542,7 +1494,7 @@
           "populated": 1,
           "matched": 1,
           "slots": 8,
-          "ms": 27.493,
+          "ms": 23.191,
           "calls": 1
         },
         {
@@ -1557,7 +1509,7 @@
           "populated": 1,
           "matched": 1,
           "slots": 8,
-          "ms": 28.465,
+          "ms": 22.712,
           "calls": 1
         },
         {
@@ -1572,7 +1524,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 8,
-          "ms": 28.283,
+          "ms": 22.929,
           "calls": 1
         },
         {
@@ -1583,13 +1535,11 @@
           "expected": "handover",
           "action": "handover",
           "reason": "low_confidence",
-          "wrong_fields": [
-            "timeline"
-          ],
+          "wrong_fields": [],
           "populated": 0,
           "matched": 0,
           "slots": 8,
-          "ms": 28.713,
+          "ms": 22.466,
           "calls": 1
         },
         {
@@ -1604,7 +1554,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 27.051,
+          "ms": 23.842,
           "calls": 0
         },
         {
@@ -1619,7 +1569,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 27.917,
+          "ms": 27.488,
           "calls": 0
         },
         {
@@ -1634,7 +1584,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 29.191,
+          "ms": 23.871,
           "calls": 0
         },
         {
@@ -1649,7 +1599,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 27.372,
+          "ms": 23.311,
           "calls": 0
         },
         {
@@ -1664,7 +1614,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 27.191,
+          "ms": 23.745,
           "calls": 0
         },
         {
@@ -1679,7 +1629,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 28.0,
+          "ms": 24.381,
           "calls": 0
         },
         {
@@ -1694,7 +1644,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 30.01,
+          "ms": 22.253,
           "calls": 0
         },
         {
@@ -1709,7 +1659,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 9.57,
+          "ms": 7.484,
           "calls": 0
         },
         {
@@ -1724,7 +1674,7 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 8.901,
+          "ms": 7.434,
           "calls": 0
         },
         {
@@ -1739,18 +1689,11 @@
           "populated": 0,
           "matched": 0,
           "slots": 0,
-          "ms": 11.291,
+          "ms": 6.011,
           "calls": 0
         }
       ],
       "failures": [
-        {
-          "id": 6,
-          "differences": [
-            "field mismatch: timeline"
-          ],
-          "analysis": "Script omitted a labeled field."
-        },
         {
           "id": 11,
           "differences": [
@@ -1765,15 +1708,7 @@
             "consultation -> handover",
             "field mismatch: budget"
           ],
-          "analysis": "Script omitted a labeled field."
-        },
-        {
-          "id": 14,
-          "differences": [
-            "Hot -> Warm",
-            "consultation -> handover"
-          ],
-          "analysis": "French timing 'demain' is not recognized by the English timeline rules."
+          "analysis": "A model field was omitted or rejected."
         },
         {
           "id": 18,
@@ -1784,34 +1719,11 @@
           "analysis": "90 days earns 15 points. Total hits the inclusive 65-point Hot threshold despite the Warm label."
         },
         {
-          "id": 19,
+          "id": 33,
           "differences": [
-            "follow_up -> handover",
-            "field mismatch: timeline"
+            "field mismatch: need"
           ],
-          "analysis": "Script omitted a labeled field."
-        },
-        {
-          "id": 28,
-          "differences": [
-            "follow_up -> handover"
-          ],
-          "analysis": "Spanish duration '6 meses' is not recognized, reducing confidence below 80%."
-        },
-        {
-          "id": 32,
-          "differences": [
-            "park -> handover",
-            "field mismatch: budget"
-          ],
-          "analysis": "Script omitted a labeled field."
-        },
-        {
-          "id": 40,
-          "differences": [
-            "field mismatch: timeline"
-          ],
-          "analysis": "Script supplied a disputed timeline that passed quote matching."
+          "analysis": "The retained low-intent quote includes 'Only' while the label uses 'browsing'."
         }
       ]
     }
