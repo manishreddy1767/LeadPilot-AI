@@ -207,3 +207,76 @@ def test_audit_and_exhausted_retries(workflow, caplog):
     assert sum(r.get("code") == "transient" for r in records) == 3
     for secret in ("private", "example.invalid", "12025550123", "CRM demo", "$500"):
         assert secret.lower() not in json.dumps(records).lower()
+
+
+def test_metadata_trace_only(workflow, monkeypatch):
+    import json
+    from contextlib import nullcontext
+    from src.graph import tracing
+
+    graph, model, _ = workflow
+    model.invoke.return_value = HOT
+    monkeypatch.setattr(tracing, "dotenv_values", lambda path: {})
+    monkeypatch.setenv("LEADPILOT_TRACING", "true")
+    monkeypatch.setenv("LANGSMITH_ENDPOINT", "https://aws.api.smith.langchain.com")
+    monkeypatch.setenv("LANGSMITH_API_KEY", "synthetic-test-only")
+    monkeypatch.setenv("LANGSMITH_PROJECT", "demo")
+    client = Mock()
+    monkeypatch.setattr(tracing.httpx, "Client", lambda **kwargs: nullcontext(client))
+    event = request("CRM demo $500 today I decide", "private-event")
+    result = tracing.invoke_workflow(graph, event)
+    assert result["action"] == "consultation"
+    runs = [call.kwargs["json"] for call in client.post.call_args_list]
+    assert [run["name"] for run in runs] == [
+        "LeadPilot.workflow", "capture", "qualify", "score_lead", "route", "finish"
+    ]
+    for run in runs:
+        assert run["inputs"] == {} and run["outputs"] == {"outcome": "complete"}
+        assert run["trace_id"] == runs[0]["id"]
+    assert all(r["parent_run_id"] == runs[0]["id"] for r in runs[1:])
+    for private in ("example.invalid", "private-event", "CRM demo", "$500", "synthetic-test-only",
+                    result["message"], "lead_id", "webhook_id"):
+        assert private not in json.dumps(runs)
+
+
+def test_trace_failure_and_offline(workflow, monkeypatch, caplog):
+    from src.graph import tracing
+
+    graph, model, _ = workflow
+    model.invoke.return_value = HOT
+    event = request("CRM demo $500 today I decide")
+    monkeypatch.setattr(tracing, "dotenv_values", lambda path: {})
+    monkeypatch.setenv("LEADPILOT_TRACING", "true")
+    send = Mock(side_effect=RuntimeError("private error text"))
+    monkeypatch.setattr(tracing, "export", send)
+    assert tracing.invoke_workflow(graph, event)["action"] == "consultation"
+    assert "private error text" not in caplog.text
+    assert tracing.invoke_workflow(graph, event, offline=True)["action"] == "duplicate"
+    monkeypatch.setenv("LEADPILOT_TRACING", "false")
+    assert tracing.invoke_workflow(graph, event)["action"] == "duplicate"
+    send.assert_called_once()
+
+
+def test_failed_node_trace(workflow, monkeypatch):
+    from src.graph import tracing
+
+    graph, model, _ = workflow
+    model.invoke.return_value = "bad output"
+    monkeypatch.setattr(tracing, "dotenv_values", lambda path: {})
+    monkeypatch.setenv("LEADPILOT_TRACING", "true")
+    send = Mock()
+    monkeypatch.setattr(tracing, "export", send)
+    result = tracing.invoke_workflow(graph, request("hello"))
+    assert result["failed_stage"] == "qualify"
+    _, root, nodes = send.call_args.args
+    assert root["outputs"]["outcome"] == "failed"
+    assert [n["name"] for n in nodes] == ["capture", "qualify", "failure"]
+    assert nodes[1]["outputs"]["outcome"] == "failed"
+    assert "bad output" not in str(nodes)
+
+
+def test_trace_rejects_unknown_endpoint():
+    from src.graph.tracing import export
+
+    with pytest.raises(ValueError):
+        export({"LANGSMITH_ENDPOINT": "https://untrusted.invalid", "LANGSMITH_API_KEY": "fake"}, {}, [])

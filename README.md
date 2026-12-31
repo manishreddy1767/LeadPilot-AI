@@ -252,3 +252,26 @@ confirming. Handover changes eligible Scored or Follow-up Sent records to
 Handed Over and records the reason in history. It does not notify anyone,
 assign an owner or resolve open errors. Unlinked issues stay visible in
 Human review even when lead filters are active.
+
+## Metadata-only LangSmith traces
+
+Leave LANGSMITH_TRACING and LANGCHAIN_TRACING_V2 disabled to prevent
+automatic recording of graph state and model messages. Set LEADPILOT_TRACING
+to true in the local .env and configure LANGSMITH_API_KEY, LANGSMITH_PROJECT
+and the official LANGSMITH_ENDPOINT for the workspace (US, EU or AWS US).
+Set LANGSMITH_WORKSPACE_ID if needed. Use this entry point with the compiled
+workflow and submission from the offline example.
+
+```python
+from src.graph.tracing import invoke_workflow
+
+result = invoke_workflow(workflow, submission)
+```
+
+The wrapper disables automatic tracing during invocation. After completion it
+exports one root and child runs with generated IDs, node names, timing and
+fixed outcomes. It excludes CRM IDs, payloads, model responses and exception
+text. Failed exports are audited locally without retrying CRM actions.
+Use offline=True to skip trace configuration and export entirely. For fully
+offline execution also supply a mock model. Direct graph.invoke calls and
+offline evaluation do not opt into this exporter.

@@ -16,6 +16,7 @@ from src.services.ingestion import EventConflict, ingest
 from src.services.routing import route_lead
 from src.services.scoring import score_lead
 from src.utils.audit import audit, on_commit
+from src.graph.tracing import instrument
 
 
 class Model(Protocol):
@@ -159,9 +160,9 @@ def build_graph(sessions, *, model: Model, prompt_version=VERSION):
         ("route", route, ["finish"]),
         ("finish", finish, [END]),
     ]:
-        graph.add_node(name, guarded(name, operation))
+        graph.add_node(name, instrument(name, guarded(name, operation)))
         graph.add_conditional_edges(name, choose_next, targets + ["failure"])
-    graph.add_node("failure", failure)
+    graph.add_node("failure", instrument("failure", failure))
 
     graph.add_edge("failure", END)
 
