@@ -1,57 +1,32 @@
-# Lead scoring rubric v2
+# Lead scoring rubric · v2
 
-The engine adds up to 100 points without a model, credentials, network access
-or a clock. These are initial policy choices. The [live evaluation](../evaluation/reports/live.md)
-uses synthetic examples and does not measure production recall.
+**Score buying intent out of 100. Assess whether to act separately.** The [scorer](../src/services/scoring.py) uses saved qualification facts and prefers CRM contact details. Missing and unrecognized evidence earns zero. The denominator stays at 100.
 
-| Signal | Points | Evidence counted |
+| Signal | Maximum | Rule |
 | --- | ---: | --- |
-| Need | 30 | A stated need containing at least three consecutive letters after filtering placeholders and common negatives. |
-| Budget | 20 | Positive numeric amount, optionally with a supported currency or k/m suffix, or explicit funding such as "budget approved". No minimum spend or currency conversion. |
-| Timeline | 25 / 15 / 5 | Urgent terms, this or next week/month, or up to 30 days earn 25. Days 31 through 90 earn 15. Longer durations earn 5. Use the upper end of a stated range, 7 days per week, 30 per month and 365 per year. |
-| Decision-maker | 15 | Explicit self-confirmation, an approval phrase or a recognized role such as owner or director. A name alone earns zero. |
-| Contact quality | 10 | Five each for email and phone passing webhook format checks. CRM fields take precedence over extracted suggestions. Format does not establish ownership or deliverability. |
+| Need | 30 | A stated need with at least three consecutive letters after filtering uncertain, negative and generic responses. |
+| Budget | 20 | A recognized positive amount or funding statement such as “approved”. No currency conversion or minimum spend. |
+| Timeline | 25 | Urgent or near-term phrases and durations up to 30 days earn 25. Allow 15 for 31–90 days and 5 beyond 90 days. |
+| Decision-maker | 15 | A recognized approval phrase, role or self-confirmation. A person's name alone is insufficient. |
+| Contact | 10 | Five each for a valid email and phone format. This does not prove ownership. |
 
-Missing, unrecognized and uncertain evidence earns zero. The denominator
-always stays at 100. Timing rules also recognize selected non-English expressions
-such as French "demain", Spanish "mañana" and "6 meses". The CRM retains the
-original quote. Scoring converts durations to the same day bands without
-inventing calendar dates. Ambiguous timing is withheld when uncertainty or
-multiple candidate time expressions are detected. Coverage is heuristic.
-Company and location carry no points.
+For ranges, use the upper bound. Weeks count as 7 days, months as 30 and years as 365. [Timing rules](../src/services/evidence.py) recognize selected phrases including “demain”, “mañana” and “6 meses”. The CRM keeps source wording.
 
-## Labels and review
+## Decision order
 
-- Hot requires 65 or more and a stated need. A CRM request (30), urgent
-  timing (25) and both contact methods (10) suffice without a budget or
-  approval role. This favors recall.
-- Warm starts at 35 and includes totals above 64 without a stated need.
-- Cold is below 35 or has an explicit negative need. A negative need overrides
-  buying signals and contradictory evidence requires review. Before any
-  consultation or follow-up, routing checks linked messages and saved need
-  for low intent, including "only browsing". A conflicting non-Cold score
-  results in handover without outreach.
+1. An explicit negative need such as “only browsing” overrides the total and yields **Cold**.
+2. **Hot** requires at least 65 points and a stated need.
+3. **Warm** requires at least 35 points if neither prior rule applies. The remainder is **Cold**.
 
-Confidence is the fraction of the five signals with recognized positive or
-explicit negative evidence. An explicit negative contributes zero points.
-Examples include "just browsing", "no budget", "no timeline" and "not the
-decision maker". Uncertain or missing values do not count. Confidence measures
-coverage, not conversion probability. Flag human review below 0.8, when need
-is absent, or when neither contact passes validation. One exception allows
-Cold parking when a negative need is explicit, all buying signals earn zero,
-a valid contact exists and coverage is at least 0.8. For example, "just
-browsing", "no budget", "no timeline" and a valid email qualify. Sparse Cold
-records still require review. Review is independent
-of label. The 65-point example has 0.6 confidence and requires review.
+## When to review
 
-## Usage and storage
+Confidence is the number of signals with recognized positive or explicit negative evidence divided by five. Negative evidence can increase coverage without adding points.
 
-Call `src.services.scoring.evaluate(facts)` for a pure preview. To persist,
-call `score_lead(sessions, lead_id)` from the same module with the session
-factory returned by `init_db`. Only Qualifying leads can transition to Scored.
-Repeated attempts on Scored leads are rejected. No owner or route is assigned.
+Review is required below 0.8 confidence, without a valid contact, or without a stated need. A clear negative need permits parking if coverage is at least 0.8, contact is valid and the only points come from contact. Contradictory buying evidence requires review. [Routing](../src/services/routing.py) independently checks opt-outs, sensitivity and conflicting low intent.
 
-The transaction writes the label, reason and confidence to Lead and the full
-report to LeadActivity with kind `scoring`. Its details include rubric version,
-points, needs_review and each signal's points and evidence category. Raw
-contact values and message quotes are excluded. Failure rolls back both writes.
+**Worked examples**
+
+- A stated need, urgent timing and both contact methods earn 30 + 25 + 10 = **65**. Three known signals give 0.6 confidence. The lead is Hot and goes to a human.
+- “Just browsing”, “no budget”, “no timeline” and a valid email earn **5**. Four known signals give 0.8 confidence. The lead is Cold and parks without outreach.
+
+Scoring moves a Qualifying lead to Scored. The CRM stores the label, reason and confidence on the lead and the point breakdown and review flag in its scoring activity.
