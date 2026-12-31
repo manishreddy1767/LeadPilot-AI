@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -11,7 +12,8 @@ from sqlalchemy import select
 
 from src.models.crm import Lead, LeadActivity, LeadStatus, WebhookEvent
 from src.models.qualification import Extraction
-from src.services.contact_policy import sensitive
+from src.services.contact_policy import injection, opted_out, sensitive
+from src.utils.audit import audit, on_commit
 
 
 VERSION = "v1"
@@ -35,16 +37,27 @@ def gemini():
     model = ChatGoogleGenerativeAI(
         model=os.environ["GEMINI_MODEL"], temperature=0, timeout=30, max_retries=1
     )
-    return model.with_structured_output(Extraction, method="json_schema")
+    return model.with_structured_output(Extraction, method="json_schema").with_config(
+        metadata={"model_version": os.environ["GEMINI_MODEL"]}
+    )
 
 
-def extract(message: str, model=None) -> dict:
+def extract(message: str, model=None, *, webhook_id=None) -> dict:
+    if opted_out(message) or sensitive(message):
+        audit("model_skipped", webhook_id=webhook_id, reason="policy")
+        return {}
     if not message.strip():
         return {}
     if len(message) > 10000:
         raise QualificationError("Message too long")
     if model is None:
         model = gemini()
+    config = getattr(model, "config", None)
+    metadata = config.get("metadata", {}) if isinstance(config, dict) else {}
+    version = metadata.get("model_version") if isinstance(metadata, dict) else None
+    if not isinstance(version, str) or not re.fullmatch(r"(?:models/)?gemini-[\w.-]{1,64}", version):
+        version = "injected"
+    context = dict(webhook_id=webhook_id, prompt_version=VERSION, model_version=version)
     prompt = (PROMPTS / f"qualification.{VERSION}.txt").read_text(encoding="utf-8")
     data = HumanMessage(content=json.dumps({"message": message}))
     for attempt in range(3):
@@ -54,8 +67,12 @@ def extract(message: str, model=None) -> dict:
                 parsed = Extraction.model_validate_json(response)
             else:
                 parsed = Extraction.model_validate(response)
-            return parsed.grounded(message)
+            facts = parsed.grounded(message)
+            audit("model_output", **context, attempt=attempt+1, fields=sorted(facts),
+                  discarded=len(parsed.model_dump(exclude_none=True)) - len(facts))
+            return facts
         except (ValidationError, OutputParserException):
+            audit("error", **context, stage="model", code="invalid_output", attempt=attempt+1)
             if attempt == 0:
                 prompt += (PROMPTS / f"qualification-repair.{VERSION}.txt").read_text(encoding="utf-8")
     raise QualificationError("Invalid extraction after three attempts")
@@ -83,9 +100,22 @@ def qualify_event(sessions, event_id: int, *, model=None) -> dict:
         asked = sum(len(row.details["questions"]) for row in history)
         version = lead.version
         message = event.payload.get("message") or ""
+        suppressed = lead.qualification.get("opted_out")
 
     # Keep recognized sensitive text out of model input.
-    extracted = {"sensitive": True} if sensitive(message) else extract(message, model)
+    if suppressed or opted_out(message):
+        with sessions.begin() as db:
+            lead = db.get(Lead, lead_id)
+            eligible(lead)
+            lead.status = LeadStatus.OPTED_OUT
+            on_commit(db, "action", lead_id=lead_id, action="opt_out")
+        raise QualificationError("Opted out")
+    if sensitive(message):
+        audit("model_skipped", webhook_id=event_id,
+              reason="injection" if injection(message) else "sensitive")
+        extracted = {"sensitive": True}
+    else:
+        extracted = extract(message, model, webhook_id=event_id)
     with sessions.begin() as db:
         lead = db.get(Lead, lead_id)
         eligible(lead)
@@ -99,6 +129,10 @@ def qualify_event(sessions, event_id: int, *, model=None) -> dict:
             if getattr(lead, key):
                 facts[key] = getattr(lead, key)
         questions = [q for key, q in QUESTIONS.items() if not facts.get(key)][:max(0, 2 - asked)]
+        if facts.get("sensitive"):
+            questions = []
+        on_commit(db, "qualified", lead_id=lead_id, webhook_id=event_id,
+                  prompt_version=VERSION, questions=len(questions))
         lead.status = LeadStatus.QUALIFYING
         lead.qualification = facts
         # Advance the optimistic lock even if this message supplied no new fields.

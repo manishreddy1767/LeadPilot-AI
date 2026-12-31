@@ -6,6 +6,7 @@ from pydantic import BaseModel, ValidationError
 
 from src.models.crm import Lead, LeadActivity, LeadScore, LeadStatus
 from src.models.webhooks import Submission
+from src.utils.audit import on_commit
 
 
 class Signal(BaseModel):
@@ -14,7 +15,7 @@ class Signal(BaseModel):
 
 
 class ScoreReport(BaseModel):
-    rubric: str = "v1"
+    rubric: str = "v2"
     points: int
     score: LeadScore
     confidence: float
@@ -97,14 +98,29 @@ def evaluate(facts: dict) -> ScoreReport:
         "contact": contacts(facts),
     }
     points = sum(signal.points for signal in signals.values())
-    confidence = sum(signal.points > 0 for signal in signals.values()) / len(signals)
+    # Explicit negatives establish knowledge without adding buying intent.
+    negatives = {
+        "need": {"just browsing", "browsing", "no current need", "no interest"},
+        "budget": {"no budget", "zero budget", "$0", "0"},
+        "timeline": {"no timeline", "no plans", "not planning to buy"},
+        "decision_maker": {"not the decision maker", "not the decision-maker"},
+    }
+    known_negative = set()
+    for key, phrases in negatives.items():
+        value = facts.get(key)
+        if isinstance(value, str) and value.strip().lower().rstrip(".!") in phrases:
+            known_negative.add(key)
+            signals[key] = Signal(points=0, evidence=f"explicit negative {key}")
+    confidence = (sum(signal.points > 0 for signal in signals.values()) + len(known_negative)) / len(signals)
     if stated and points >= 65:
         score = LeadScore.HOT
     elif points >= 35:
         score = LeadScore.WARM
     else:
         score = LeadScore.COLD
-    review = confidence < 0.8 or not stated or not signals["contact"].points
+    clear_cold = (score == LeadScore.COLD and "need" in known_negative
+                  and points == signals["contact"].points)
+    review = confidence < 0.8 or not (stated or clear_cold) or not signals["contact"].points
     summary = ", ".join(f"{signal.evidence} (+{signal.points})" for signal in signals.values())
     reason = f"{score.value} {points}/100: {summary}"
     if review:
@@ -128,4 +144,6 @@ def score_lead(sessions, lead_id: int) -> ScoreReport:
         lead.confidence = report.confidence
         lead.status = LeadStatus.SCORED
         db.add(LeadActivity(lead_id=lead_id, kind="scoring", details=report.model_dump(mode="json")))
+        on_commit(db, "decision", lead_id=lead_id, score=report.score, points=report.points,
+                  confidence=report.confidence, review=report.needs_review, rubric=report.rubric)
         return report

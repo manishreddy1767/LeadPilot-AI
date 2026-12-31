@@ -121,3 +121,24 @@ def test_instagram_contact_message(client):
     assert client.post(IG, json=batch).json()["results"] == [
         {"status": "matched", "lead_id": lead_id}
     ]
+
+
+def test_rate_window_and_replay(tmp_path, monkeypatch):
+    now = [100.0]
+    monkeypatch.setattr("src.main.monotonic", lambda: now[0])
+    with TestClient(create_app(f"sqlite:///{tmp_path.as_posix()}/limits.db", limit_per_minute=1)) as api:
+        assert api.post(WEB, json=sample("website")).json()["status"] == "created"
+        blocked = api.post(IG, json=sample("instagram"))
+        assert blocked.status_code == 429 and blocked.headers["Retry-After"] == "60"
+        now[0] += 60
+        assert api.post(WEB, json=sample("website")).json()["status"] == "duplicate"
+        with api.app.state.sessions() as db:
+            assert db.scalars(select(WebhookEvent)).one().source == "website"
+
+
+def test_batch_rate_bound(client):
+    delivery = {"sender": {"id": "demo"}, "message": {"mid": "a", "text": "Hello"}}
+    batch = {"object": "instagram", "entry": [{"messaging": [delivery] * 51}]}
+    assert client.post(IG, json=batch).status_code == 413
+    with client.app.state.sessions() as db:
+        assert db.scalar(select(WebhookEvent)) is None

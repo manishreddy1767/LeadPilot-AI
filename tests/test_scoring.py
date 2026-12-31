@@ -51,7 +51,8 @@ def test_placeholders(value):
 def test_negative_statements_and_invalid_contacts():
     result = evaluate(dict(need="no interest", budget="$0", timeline="never",
                            decision_maker="not the owner", phone="123", email="bad"))
-    assert result.points == result.confidence == 0
+    assert result.points == 0
+    assert result.confidence == 0.4  # No interest and zero budget. Non-ownership does not rule out authority.
     assert result.needs_review
 
 
@@ -113,3 +114,10 @@ def test_high_recall_without_authority():
     report = evaluate({**FULL, "decision_maker": None})
     assert report.score == LeadScore.HOT
     assert report.confidence == 0.8 and not report.needs_review
+
+
+def test_negative_need_with_urgent_timing_stays_in_review():
+    report = evaluate(dict(need="just browsing", budget="no budget", timeline="ASAP",
+                           email="demo@example.invalid"))
+    assert report.confidence == 0.8 and report.score == "Cold"
+    assert report.needs_review

@@ -1,4 +1,4 @@
-# Lead scoring rubric v1
+# Lead scoring rubric v2
 
 The engine adds up to 100 points without a model, credentials, network access
 or a clock. These are initial policy choices. Recall has not been measured on
@@ -25,9 +25,16 @@ misinterpret a negation. Company and location carry no points.
 - Warm starts at 35 and includes totals above 64 without a stated need.
 - Cold is below 35. Sparse evidence can produce Cold even for a promising lead.
 
-Confidence is the fraction of the five signals earning any points. It measures
+Confidence is the fraction of the five signals with recognized positive or
+explicit negative evidence. An explicit negative contributes zero points.
+Examples include "just browsing", "no budget", "no timeline" and "not the
+decision maker". Uncertain or missing values do not count. Confidence measures
 coverage, not conversion probability. Flag human review below 0.8, when need
-is absent, or when neither contact passes validation. Review is independent
+is absent, or when neither contact passes validation. One exception allows
+Cold parking when a negative need is explicit, all buying signals earn zero,
+a valid contact exists and coverage is at least 0.8. For example, "just
+browsing", "no budget", "no timeline" and a valid email qualify. Sparse Cold
+records still require review. Review is independent
 of label. The 65-point example has 0.6 confidence and requires review.
 
 ## Usage and storage

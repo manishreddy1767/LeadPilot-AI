@@ -131,20 +131,19 @@ simulation and advances the CRM to Follow-up Sent. It creates no delivery
 job, external request or reservation. Sent FollowUp rows and simulated
 messages share a lifetime limit of three per lead.
 
-- Opted-out, Closed and Handed Over leads are blocked. Recognized English
+- Opted-out, Closed and Handed Over leads are blocked. Recognized
   opt-outs on linked submissions update status during ingestion.
 - Sensitive cases, confidence below 0.8 or absent, and scoring review flags
   take priority and advance to Handed Over without a message. Use
-  `sensitive_case=True` for known concerns. Text checks are English keyword
+  `sensitive_case=True` for known concerns. Text checks are multilingual keyword
   heuristics and can miss requests or flag unrelated text.
 - Hot starts with a consultation invitation. For a newer linked inbound
   message pass `reply_event_id` using the latest local WebhookEvent.id.
   Explicit assent such as "yes" or "send the link" returns [MEETING_LINK].
   Other replies park the conversation. No slots or bookings are promised.
 - Warm gets one personalized follow-up. Cold parks without a message and
-  stays Scored. The v1 scorer flags all Cold results for review, so these
-  currently go to handover. Parking applies to high-confidence Cold records
-  without review flags.
+  stays Scored. The v2 scorer permits parking with explicit low intent,
+  enough evidence and no review flags. Sparse Cold records go to handover.
 
 The initial decision and each reply ID are processed once per lead. SQLite
 serializes routing writes. Retrying cannot append another simulated message.
@@ -186,8 +185,7 @@ with TemporaryDirectory() as folder:
 
 Conditional edges use CRM state to skip terminal leads, leave unlinked events
 in review and resume scored leads at routing. Sensitive text recognized by
-the contact policy bypasses inference. Review flags, including Cold under
-rubric v1, trigger the existing simulated handover. A newer linked Instagram
+the contact policy bypasses inference. Review flags, including sparse Cold records, trigger the existing simulated handover. A newer linked Instagram
 or website submission can continue a Hot conversation.
 
 Each stage commits independently. Timeouts, connection failures and SQLAlchemy
@@ -196,3 +194,26 @@ uses the qualifier's existing repair budget. Persistent post-capture failures
 are recorded in ErrorQueue when available. Replay the original submission to
 resume and resolve workflow errors. Capture failures must be retried by the
 caller. Conflicting IDs are rejected. The graph never sends real messages.
+
+## Audit and intake controls
+
+The leadpilot.audit logger emits JSON lines to stderr. Capture stderr in the
+deployment log sink for retention. Correlate by internal webhook and lead IDs.
+Input and model output records list fields present. Contact values, free text,
+external IDs, prompts and raw exceptions are omitted. The model version is
+the configured Gemini identifier or "injected" for an unversioned test double.
+CRM decisions and simulated actions are emitted after commit. Audit logs are
+operational telemetry and do not replace transactional CRM history. Raw CRM
+data still requires restricted access. Keep external tracing disabled.
+
+The FastAPI app allows 60 webhook POST requests per rolling minute across
+both channels per worker. Override with create_app(limit_per_minute=...).
+HTTP 429 includes Retry-After. Instagram requests over 50 deliveries return
+413. Limits reset on restart and do not coordinate across workers. Keep the
+trusted relay and enforce authentication and body size limits there.
+
+Text checks normalize Unicode and use selected phrases in English, Hindi,
+Spanish, French, German, Portuguese, Arabic and Chinese. They are heuristic.
+Recognized prompt injection and sensitive text skip inference and trigger
+review. Opt-out takes priority on linked leads. Unlinked submissions require
+manual review. No detector guarantees coverage of every language or wording.

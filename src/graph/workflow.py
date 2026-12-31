@@ -15,6 +15,7 @@ from src.models.webhooks import InstagramSubmission, Submission
 from src.services.ingestion import EventConflict, ingest
 from src.services.routing import route_lead
 from src.services.scoring import score_lead
+from src.utils.audit import audit, on_commit
 
 
 class Model(Protocol):
@@ -97,16 +98,22 @@ def build_graph(sessions, *, model: Model):
         def run(state: State):
             for attempt in range(3):
                 try:
-                    return operation(state)
+                    result = operation(state)
+                    if result.get("action") in {"blocked", "rejected", "duplicate"}:
+                        audit("workflow", stage=name, action=result["action"],
+                              webhook_id=result.get("webhook_id", state.get("webhook_id")))
+                    return result
                 except EventConflict:
                     return {"action": "rejected", "reason": "event_conflict", "next_stage": END}
                 except (OperationalError, TimeoutError, ConnectionError):
+                    audit("error", stage=name, code="transient", attempt=attempt+1,
+                          retry=attempt < 2, webhook_id=state.get("webhook_id"))
                     if attempt < 2:
                         sleep(0.05 * 2 ** attempt)
                         continue
                     break
                 except Exception:
-                    # Never include provider input or SQL parameters in state or CRM errors.
+                    audit("error", stage=name, code="failed", webhook_id=state.get("webhook_id"))
                     break
             return {"failed_stage": name, "next_stage": "failure", "action": "error"}
         return run
@@ -122,11 +129,13 @@ def build_graph(sessions, *, model: Model):
                 key = dict(webhook_id=state["webhook_id"], resolved_at=None,
                            message="workflow:" + state["failed_stage"])
                 row = db.scalar(select(ErrorQueue).filter_by(**key))
+                on_commit(db, "queue", webhook_id=state["webhook_id"], stage=state["failed_stage"])
                 if row:
                     row.attempts += 1
                 else:
                     db.add(ErrorQueue(**key, lead_id=state["lead_id"], attempts=1))
         except SQLAlchemyError:
+            audit("error", stage="queue", code="unavailable")
             return {"reason": "queue_unavailable"}
         return {"reason": "queued_for_review"}
 
@@ -136,6 +145,7 @@ def build_graph(sessions, *, model: Model):
                 webhook_id=state["webhook_id"], resolved_at=None
             ).where(ErrorQueue.message.startswith("workflow:"))):
                 row.resolved_at = utc_now()
+                on_commit(db, "resolved", webhook_id=state["webhook_id"])
         return {"next_stage": END}
 
     graph = StateGraph(State, input_schema=WorkflowInput, output_schema=WorkflowResult)

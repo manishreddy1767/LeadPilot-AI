@@ -6,6 +6,7 @@ from sqlalchemy import func, select, text
 
 from src.models.crm import FollowUp, Lead, LeadActivity, LeadScore, LeadStatus, WebhookEvent
 from src.services.contact_policy import opted_out, sensitive
+from src.utils.audit import on_commit
 
 
 MAX_MESSAGES = 3
@@ -51,6 +52,8 @@ def route_lead(sessions, lead_id: int, *, reply_event_id: int | None = None,
             if message:
                 data["message"] = message
                 lead.status = LeadStatus.FOLLOW_UP_SENT
+            on_commit(db, "action", lead_id=lead.id, action=action, reason=reason,
+                      simulated=True, has_message=bool(message))
             db.add(LeadActivity(lead_id=lead_id, kind="routing", details=data))
             return data
 

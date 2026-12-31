@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from src.models.crm import ErrorQueue, Lead, LeadActivity, LeadStatus, WebhookEvent, utc_now
 from src.models.webhooks import Submission
 from src.services.contact_policy import opted_out
+from src.utils.audit import audit, on_commit
 
 
 class EventConflict(Exception):
@@ -33,6 +34,8 @@ def match_lead(db: Session, item: Submission):
 
 def ingest(db: Session, source: str, item: Submission) -> dict:
     payload = item.model_dump()
+    audit("input", channel=source if source in {"website", "instagram"} else "other",
+          fields=[key for key in ("name", "email", "phone", "message") if payload.get(key)])
     # Claim the SQLite writer lock before looking up contacts, even for distinct IDs.
     claim = (
         insert(WebhookEvent)
@@ -46,11 +49,14 @@ def ingest(db: Session, source: str, item: Submission) -> dict:
             source=source, idempotency_key=item.event_id
         ))
         if existing.payload != payload:
+            audit("error", stage="capture", code="event_conflict")
             raise EventConflict
+        on_commit(db, "capture", webhook_id=existing.id, lead_id=existing.lead_id, action="duplicate")
         return {"status": "duplicate", "lead_id": existing.lead_id}
 
     lead, reason = match_lead(db, item)
     if reason:
+        on_commit(db, "capture", webhook_id=event.id, action="review", reason=reason)
         db.add(ErrorQueue(webhook_id=event.id, message=reason))
         return {"status": "review", "reason": reason}
 
@@ -62,7 +68,7 @@ def ingest(db: Session, source: str, item: Submission) -> dict:
     lead.email = lead.email or item.email
     lead.phone = lead.phone or item.phone
     db.flush()
-    if opted_out(item.message) and lead.status != LeadStatus.CLOSED:
+    if (opted_out(item.message) or lead.qualification.get("opted_out")) and lead.status != LeadStatus.CLOSED:
         lead.status = LeadStatus.OPTED_OUT
     event.lead_id = lead.id
     event.processed_at = utc_now()
@@ -70,4 +76,6 @@ def ingest(db: Session, source: str, item: Submission) -> dict:
         lead_id=lead.id, kind="webhook_received",
         details={"source": source, "webhook_id": event.id, "outcome": outcome},
     ))
+    on_commit(db, "capture", webhook_id=event.id, lead_id=lead.id, action=outcome,
+              opted_out=lead.status == LeadStatus.OPTED_OUT)
     return {"status": outcome, "lead_id": lead.id}
