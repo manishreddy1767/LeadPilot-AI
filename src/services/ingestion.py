@@ -2,8 +2,9 @@ from sqlalchemy import or_, select
 from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 
-from src.models.crm import ErrorQueue, Lead, LeadActivity, WebhookEvent, utc_now
+from src.models.crm import ErrorQueue, Lead, LeadActivity, LeadStatus, WebhookEvent, utc_now
 from src.models.webhooks import Submission
+from src.services.contact_policy import opted_out
 
 
 class EventConflict(Exception):
@@ -61,6 +62,8 @@ def ingest(db: Session, source: str, item: Submission) -> dict:
     lead.email = lead.email or item.email
     lead.phone = lead.phone or item.phone
     db.flush()
+    if opted_out(item.message) and lead.status != LeadStatus.CLOSED:
+        lead.status = LeadStatus.OPTED_OUT
     event.lead_id = lead.id
     event.processed_at = utc_now()
     db.add(LeadActivity(

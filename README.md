@@ -122,3 +122,29 @@ returns current facts without new questions. A failed extraction leaves the
 CRM unchanged.
 
 See the [offline scoring rubric](docs/scoring.md) for weights, review flags and CRM usage.
+
+## Simulated routing
+
+Call `src.services.routing.route_lead(sessions, lead_id)` after scoring.
+The service stores each decision in a routing activity. A message is a local
+simulation and advances the CRM to Follow-up Sent. It creates no delivery
+job, external request or reservation. Sent FollowUp rows and simulated
+messages share a lifetime limit of three per lead.
+
+- Opted-out, Closed and Handed Over leads are blocked. Recognized English
+  opt-outs on linked submissions update status during ingestion.
+- Sensitive cases, confidence below 0.8 or absent, and scoring review flags
+  take priority and advance to Handed Over without a message. Use
+  `sensitive_case=True` for known concerns. Text checks are English keyword
+  heuristics and can miss requests or flag unrelated text.
+- Hot starts with a consultation invitation. For a newer linked inbound
+  message pass `reply_event_id` using the latest local WebhookEvent.id.
+  Explicit assent such as "yes" or "send the link" returns [MEETING_LINK].
+  Other replies park the conversation. No slots or bookings are promised.
+- Warm gets one personalized follow-up. Cold parks without a message and
+  stays Scored. The v1 scorer flags all Cold results for review, so these
+  currently go to handover. Parking applies to high-confidence Cold records
+  without review flags.
+
+The initial decision and each reply ID are processed once per lead. SQLite
+serializes routing writes. Retrying cannot append another simulated message.
