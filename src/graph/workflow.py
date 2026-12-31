@@ -9,7 +9,7 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from typing_extensions import TypedDict
 
-from src.agents.qualification import qualify_event
+from src.agents.qualification import VERSION, qualify_event
 from src.models.crm import ErrorQueue, Lead, LeadScore, LeadStatus, WebhookEvent, utc_now
 from src.models.webhooks import InstagramSubmission, Submission
 from src.services.ingestion import EventConflict, ingest
@@ -43,8 +43,10 @@ class State(WorkflowInput, WorkflowResult, total=False):
     next_stage: str
 
 
-def build_graph(sessions, *, model: Model):
+def build_graph(sessions, *, model: Model, prompt_version=VERSION):
     """Inject a structured model explicitly. No automatic Gemini client creation."""
+    if prompt_version not in {"v1", "v2"}:
+        raise ValueError("Unknown qualification prompt")
     if model is None:
         raise ValueError("Provide a model or an offline mock")
 
@@ -81,7 +83,7 @@ def build_graph(sessions, *, model: Model):
             return dict(output, next_stage="route")
 
     def qualify(state: State):
-        qualify_event(sessions, state["webhook_id"], model=model)
+        qualify_event(sessions, state["webhook_id"], model=model, prompt_version=prompt_version)
         return {"status": LeadStatus.QUALIFYING, "next_stage": "score_lead"}
 
     def score(state: State):

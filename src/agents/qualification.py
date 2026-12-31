@@ -42,7 +42,9 @@ def gemini():
     )
 
 
-def extract(message: str, model=None, *, webhook_id=None) -> dict:
+def extract(message: str, model=None, *, webhook_id=None, prompt_version=VERSION) -> dict:
+    if prompt_version not in {"v1", "v2"}:
+        raise ValueError("Unknown qualification prompt")
     if opted_out(message) or sensitive(message):
         audit("model_skipped", webhook_id=webhook_id, reason="policy")
         return {}
@@ -57,8 +59,8 @@ def extract(message: str, model=None, *, webhook_id=None) -> dict:
     version = metadata.get("model_version") if isinstance(metadata, dict) else None
     if not isinstance(version, str) or not re.fullmatch(r"(?:models/)?gemini-[\w.-]{1,64}", version):
         version = "injected"
-    context = dict(webhook_id=webhook_id, prompt_version=VERSION, model_version=version)
-    prompt = (PROMPTS / f"qualification.{VERSION}.txt").read_text(encoding="utf-8")
+    context = dict(webhook_id=webhook_id, prompt_version=prompt_version, model_version=version)
+    prompt = (PROMPTS / f"qualification.{prompt_version}.txt").read_text(encoding="utf-8")
     data = HumanMessage(content=json.dumps({"message": message}))
     for attempt in range(3):
         try:
@@ -83,7 +85,7 @@ def eligible(lead):
         raise QualificationError("Expected a linked New or Qualifying lead")
 
 
-def qualify_event(sessions, event_id: int, *, model=None) -> dict:
+def qualify_event(sessions, event_id: int, *, model=None, prompt_version=VERSION) -> dict:
     """Process a CRM webhook row once. Never hold a transaction during inference."""
     with sessions() as db:
         event = db.get(WebhookEvent, event_id)
@@ -115,7 +117,7 @@ def qualify_event(sessions, event_id: int, *, model=None) -> dict:
               reason="injection" if injection(message) else "sensitive")
         extracted = {"sensitive": True}
     else:
-        extracted = extract(message, model, webhook_id=event_id)
+        extracted = extract(message, model, webhook_id=event_id, prompt_version=prompt_version)
     with sessions.begin() as db:
         lead = db.get(Lead, lead_id)
         eligible(lead)
@@ -132,12 +134,12 @@ def qualify_event(sessions, event_id: int, *, model=None) -> dict:
         if facts.get("sensitive"):
             questions = []
         on_commit(db, "qualified", lead_id=lead_id, webhook_id=event_id,
-                  prompt_version=VERSION, questions=len(questions))
+                  prompt_version=prompt_version, questions=len(questions))
         lead.status = LeadStatus.QUALIFYING
         lead.qualification = facts
         # Advance the optimistic lock even if this message supplied no new fields.
         lead.version += 1
         db.add(LeadActivity(lead_id=lead_id, kind="qualification", details={
-            "webhook_id": event_id, "prompt_version": VERSION, "questions": questions,
+            "webhook_id": event_id, "prompt_version": prompt_version, "questions": questions,
         }))
         return {"facts": facts, "questions": questions}

@@ -217,3 +217,14 @@ Spanish, French, German, Portuguese, Arabic and Chinese. They are heuristic.
 Recognized prompt injection and sensitive text skip inference and trigger
 review. Opt-out takes priority on linked leads. Unlinked submissions require
 manual review. No detector guarantees coverage of every language or wording.
+
+## Offline evaluation
+
+Run `.venv\Scripts\python.exe -m evaluation.run` from the repository root.
+The harness reads [50 labeled cases](evaluation/cases.json), uses isolated
+temporary SQLite databases, disables tracing and replays identical scripted
+outputs for qualification prompts v1 and v2. Production defaults to v1.
+See [simulated results](evaluation/reports/simulated.md) and
+[per-case JSON](evaluation/reports/simulated.json). These results measure
+the local workflow under fixed mock assumptions. They cannot establish LLM
+accuracy or rank prompt quality. Token rates are hypothetical.
