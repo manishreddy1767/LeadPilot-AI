@@ -228,3 +228,27 @@ See [simulated results](evaluation/reports/simulated.md) and
 [per-case JSON](evaluation/reports/simulated.json). These results measure
 the local workflow under fixed mock assumptions. They cannot establish LLM
 accuracy or rank prompt quality. Token rates are hypothetical.
+
+## Local Streamlit dashboard
+
+Run from the repository root with the project environment installed.
+
+```powershell
+.venv\Scripts\python.exe -m streamlit run streamlit_app.py
+```
+
+Open http://127.0.0.1:8501. The default demo populates an empty
+`data/dashboard-demo.db` with 15 synthetic leads using the CRM schema.
+Changes persist across restarts. The evaluation view reads the committed
+simulated report. No model, API server, credentials or messages are required.
+
+To inspect an existing local CRM, append `-- --crm` to the command. This
+uses DATABASE_URL and never seeds demo leads. Keep the app on a trusted
+local machine. It has no sign-in and displays CRM names and extracted text.
+
+Filter the pipeline by name or ID, score, status and channel. Open Lead details
+or Human review, select a lead and choose a reason. Check the lead ID before
+confirming. Handover changes eligible Scored or Follow-up Sent records to
+Handed Over and records the reason in history. It does not notify anyone,
+assign an owner or resolve open errors. Unlinked issues stay visible in
+Human review even when lead filters are active.
