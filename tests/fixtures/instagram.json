@@ -1,0 +1,7 @@
+{
+  "event_id": "demo-1",
+  "sender_id": "synthetic-123",
+  "name": "Alex Example",
+  "email": " Alex@Example.invalid ",
+  "message": "Please send details."
+}

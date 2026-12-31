@@ -57,3 +57,37 @@ dictionary. Email lookup ignores ASCII case. Store phones in a consistent
 format for exact lookup. Contacts may be shared. Insert WebhookEvent and
 related writes in one transaction so a repeated source and idempotency key
 roll back together.
+
+## Local webhook intake
+
+Run `.venv\Scripts\python.exe -m uvicorn src.main:app` from the repository
+root. Startup initializes the CRM. Use a trusted relay for sender authentication
+and Meta subscription verification. These routes do not verify signatures or
+implement the Meta challenge. Keep them private.
+
+Send JSON to `POST /webhooks/website` or `POST /webhooks/instagram`.
+Try the synthetic fixtures in PowerShell with the server running.
+
+```powershell
+foreach ($channel in 'instagram', 'website') {
+    Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/webhooks/$channel" -ContentType application/json -InFile "tests/fixtures/$channel.json"
+}
+```
+
+Use a stable event_id per channel. Optional fields are name, email, phone
+(including country code), message and, for Instagram, sender_id. Email is
+lowercased and phone punctuation removed. Instagram also accepts Instagram
+messaging batches with entry[].messaging[].sender.id and message.mid.
+Only a standalone email or international +phone in message.text is used as
+a contact. Echoes and non-message deliveries are skipped. Sender IDs and
+names alone never merge leads.
+
+HTTP 200 returns created, matched, duplicate or review (a results array for
+batches). Matching fills only blank fields and preserves the original channel
+and status. Missing, conflicting or shared contacts queue the event in
+ErrorQueue for manual review. Normalized payloads, including messages and
+contacts, are stored in WebhookEvent. Protect the database accordingly.
+
+Changed data under the same channel and event ID returns 409. Invalid input
+returns 422. Database errors return 503 and roll back the whole request.
+Retry with the original IDs and payload.
