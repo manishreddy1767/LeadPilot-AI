@@ -239,3 +239,9 @@ __marimo__/
 !/data/.gitkeep
 /evaluation/results/
 /outputs/
+/logs/
+/traces/
+
+# Local editors
+.vscode/
+.idea/
